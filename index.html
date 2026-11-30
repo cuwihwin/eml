@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcolatrice eml</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: curioso, da banco di lavoro: un gioco serio sulla matematica
+   IDEA: una calcolatrice tascabile anni '70 con un solo tasto vero, il cui frontalino si solleva sul circuito stampato
+   PICTURE: la calcolatrice stessa e il suo circuito; nel laboratorio, una breadboard con gettoni e fili di rame
+   COLOUR and TYPE: banco senape / notte grafite, corpo grafite, tasto eml rosso pomodoro, rame su maschera verde PCB; Chakra Petch + Atkinson Hyperlegible + Share Tech Mono per il display
+   LAYOUT: barra con due schede; calcolatrice al centro con le istruzioni di lato; laboratorio con cassetto dei pezzi e banco */
+:root{color-scheme:light dark;--bg:light-dark(#f3bf45,#16171b);--ink:light-dark(#1f1c17,#efe9de);--soft:light-dark(#5b4a1f,#a9a397);
+--panel:light-dark(#fff6dc,#212329);--line:light-dark(#d59d22,#34363d);--body:#2b2a27;--body2:#1d1c1a;--tomato:#ff5b39;--cream:#efe7d2;
+--vfd:#78f2e3;--pcb:#0e3a32;--pcb2:#0a2b25;--cu:#e39a52;--pad:#d5dbd7;--chip:#17191a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.tab,.key,.btn{font-family:"Chakra Petch",system-ui,sans-serif}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:22px;margin:0 0 8px;line-height:1.15}
+code,.mono{font-family:"Share Tech Mono",ui-monospace,monospace}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+header{padding:20px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;max-width:1320px;margin:0 auto}
+header p{margin:6px 0 0;color:var(--soft);max-width:62ch;font-size:15px}
+nav{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:14px;border:1px solid var(--line)}
+.tab{border:0;background:none;padding:10px 18px;border-radius:10px;font-weight:600;font-size:16px;cursor:pointer;min-height:44px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+main{max-width:1320px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+.view[hidden]{display:none}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600;cursor:pointer;font-size:15px}
+.btn.pri{background:var(--tomato);border-color:var(--tomato);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+/* ---------- calcolatrice ---------- */
+.cwrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.calc{position:relative;height:660px;perspective:1600px;perspective-origin:50% -20%}
+.pcb,.lid{position:absolute;inset:0;border-radius:30px}
+.pcb{background:radial-gradient(circle at 1px 1px,#ffffff14 1px,transparent 1.5px) 0 0/14px 14px,linear-gradient(160deg,var(--pcb),var(--pcb2));border:10px solid var(--body2);box-shadow:inset 0 0 30px #0008;overflow:hidden;display:flex;flex-direction:column}
+.pcbbar{display:flex;gap:6px;padding:10px;flex-wrap:wrap;align-items:center;color:#cfe7df;font-size:13px}
+.pcbbar .btn{min-height:36px;padding:4px 10px;background:#0b231e;border-color:#2f6a5c;color:#d9efe8;font-size:14px}
+.pcbscroll{flex:1;overflow:auto;padding:6px 10px 18px}
+.pcbnote{color:#bfe0d6;font-size:13px;padding:0 12px 8px}
+.lid{transform-origin:50% 0;transition:transform 1s cubic-bezier(.45,.05,.2,1.15);transform-style:preserve-3d;z-index:2}
+.lid .face,.lid .inside{position:absolute;inset:0;border-radius:30px;backface-visibility:hidden}
+.lid .face{background:linear-gradient(170deg,#3a3935,var(--body) 30%,var(--body2));box-shadow:0 24px 40px -18px #000a,inset 0 2px 0 #ffffff1c,inset 0 -3px 0 #0006;padding:22px 20px 18px;display:flex;flex-direction:column;gap:12px}
+.lid .inside{transform:rotateX(180deg);background:repeating-linear-gradient(90deg,#3b3a36 0 2px,#33322e 2px 7px);box-shadow:inset 0 0 0 10px #232220}
+.lifted .lid{transform:rotateX(102deg) translateZ(1px)}
+.lifted .lid,.lifted .lid *{pointer-events:none}
+.brand{display:flex;justify-content:space-between;align-items:center;color:#bdb6a5;font:600 13px "Chakra Petch";letter-spacing:.02em}
+.brand b{color:var(--cream);font-size:16px}
+.disp{background:#091113;border-radius:14px;padding:12px 14px;box-shadow:inset 0 3px 10px #000c,0 1px 0 #ffffff14;color:var(--vfd);font-family:"Share Tech Mono",monospace;text-shadow:0 0 8px #78f2e366;min-height:190px;display:flex;flex-direction:column;gap:4px}
+.dexpr{font-size:17px;line-height:1.4;max-height:132px;min-height:96px;overflow:auto;color:#a8f7ee;overflow-wrap:anywhere}
+.dexpr{position:relative}.dexpr .cur{background:#78f2e326;border-radius:3px;box-shadow:inset 0 -2px 0 var(--vfd)}.dexpr .cur.h{background:var(--vfd);color:#091113;padding:0 2px;animation:blink 1s steps(2) infinite}.caret{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.dval{font-size:clamp(18px,5vw,22px);text-align:right;line-height:1.1;overflow-wrap:anywhere;margin-top:auto}
+.dmeta{display:flex;justify-content:space-between;font-size:13px;color:#5fb9ae}
+.keys{display:grid;gap:8px}.keys.k7{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.k7 .key{padding:0;font-size:13px}.keys.k2{grid-template-columns:3fr 2fr}
+.key{border:0;border-radius:12px;min-height:46px;font-weight:700;font-size:16px;cursor:pointer;background:#45433e;color:#ece6d8;box-shadow:0 3px 0 #141312,inset 0 1px 0 #ffffff22;transition:transform .06s}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 #141312}
+.key.sm{font-size:14px;background:#3a3934;color:#c9c2b2}
+.key.big{min-height:78px;font-size:30px;background:var(--tomato);color:#fff;box-shadow:0 4px 0 #9d2c14,inset 0 1px 0 #ffffff55}
+.key.one{min-height:78px;font-size:32px;background:var(--cream);color:#222;box-shadow:0 4px 0 #8f8873,inset 0 1px 0 #fff}
+.ukeys{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start;padding-top:4px;border-top:1px dashed #ffffff22}
+.ukeys .key{background:#5a5750;font-size:16px;min-height:44px}
+.ukeys .empty{grid-column:1/-1;color:#9e978a;font-size:14px;line-height:1.4;padding:6px 2px}
+.handle{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);z-index:3;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:8px 18px;font:600 14px "Chakra Petch";cursor:pointer;min-height:40px;box-shadow:0 6px 14px -6px #0008}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px clamp(16px,3vw,28px)}
+.info p{margin:0 0 12px;max-width:66ch}
+.formula{font:28px "Share Tech Mono",monospace;margin:4px 0 14px;line-height:1.2}
+.steps{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.steps li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.steps li b{font-family:"Share Tech Mono";background:var(--ink);color:var(--bg);border-radius:6px;padding:0 6px;white-space:nowrap}
+.small{font-size:14px;color:var(--soft)}
+/* ---------- laboratorio ---------- */
+.lab{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.drawer{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 140px);overflow:auto;position:sticky;top:12px}
+.drawer h3{font-size:15px;margin:0 0 6px}
+.pal{display:flex;flex-wrap:wrap;gap:6px}
+.pitem{touch-action:none;user-select:none;cursor:grab;border-radius:999px;padding:6px 12px;min-height:40px;display:inline-flex;align-items:center;font:600 16px "Share Tech Mono";border:2px solid transparent}
+.pitem.tok{background:var(--pad);color:#16201d;border-color:#9aa7a2}
+.pitem.var{background:#bfe6ff;color:#0b2433;border-color:#6aa9cf}
+.pitem.gate{border-radius:8px;background:var(--chip);color:#fff;border-color:var(--cu)}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--tomato)}
+.hint{font-size:14px;background:var(--bg);border-radius:10px;padding:10px;line-height:1.4}
+.hint[hidden]{display:none}
+.rec details{border-top:1px solid var(--line);padding:6px 0}
+.rec>summary{list-style:none}.rec>summary h3::after{content:' ▾';font-size:12px}.rec details summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:36px}
+.rec summary b{font-family:"Share Tech Mono"}
+.rec p{font-size:14px;margin:4px 0 6px;line-height:1.45}
+.rec .btn{min-height:36px;font-size:13px;padding:4px 10px}
+.benchwrap{position:relative;border-radius:18px;overflow:auto;height:min(720px,calc(100vh - 150px));min-height:460px;background:radial-gradient(circle at 1px 1px,#ffffff1c 1.2px,transparent 1.6px) 0 0/22px 22px,linear-gradient(160deg,var(--pcb),var(--pcb2));box-shadow:inset 0 0 0 8px var(--body2),inset 0 0 40px #0009}
+.bench{position:relative;width:1700px;height:1100px}
+.bench svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wires path{fill:none;stroke:var(--cu);stroke-width:3.5;stroke-linecap:round}
+.wires path.tmp{stroke-dasharray:6 6;stroke:#ffd9a8}
+.node{position:absolute;touch-action:none;user-select:none;cursor:grab;display:flex;align-items:center;gap:6px;filter:drop-shadow(0 6px 6px #0007)}
+.node.drag{cursor:grabbing;z-index:20;pointer-events:none;opacity:.9}
+.node .body{border-radius:16px;padding:7px 12px;min-width:56px;text-align:center;font-family:"Share Tech Mono";line-height:1.15}
+.node.tok .body{background:linear-gradient(#eef2f0,#c9d2ce);color:#13201c;border:2px solid #8d9b96}
+.node.tok.var .body{background:linear-gradient(#dff3ff,#a9d6f2);border-color:#5c9cc4;color:#0b2433}
+.node.tok.known .body{border-color:var(--tomato);box-shadow:0 0 0 3px #ff5b3955}
+.node .lbl{font-size:18px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.node .val{font-size:12px;opacity:.7;white-space:nowrap}
+.node.gate .body{background:var(--chip);color:#fff;border:2px solid #444;border-radius:8px;padding:10px 14px;min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.node.gate.known .body{border-color:var(--tomato)}
+.node.gate .lbl{font-family:"Chakra Petch";font-weight:700}
+.node.gate .val{color:#ffd9a8;opacity:1;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.ins{display:flex;flex-direction:column;gap:10px}
+.port{width:22px;height:22px;border-radius:50%;background:#c7cfcb;border:3px solid var(--cu);touch-action:none;cursor:crosshair;position:relative;flex:none}
+.port.in{background:#0b231e}
+.port.in.on{background:var(--cu)}
+.port[data-l]::after{content:attr(data-l);position:absolute;right:24px;top:-1px;font:12px "Share Tech Mono";color:#ffe2bf}
+.node.sel .body{outline:3px solid #fff;outline-offset:3px}
+.node.hot .body{border-color:#fff}
+.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.tools{position:absolute;z-index:30;display:flex;gap:4px;background:#0b1513;border:1px solid #2f6a5c;border-radius:10px;padding:4px}
+.tools button{background:none;border:0;color:#dff3ec;font:600 13px "Chakra Petch";padding:6px 9px;border-radius:7px;cursor:pointer;min-height:36px;white-space:nowrap}
+.tools button:hover{background:#1d3b34}
+.tip{margin:0 0 10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
+.benchbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+/* ---------- finestre ---------- */
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:100;padding:16px}
+.modal[hidden]{display:none}
+.card{background:var(--panel);color:var(--ink);border-radius:20px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:24px;box-shadow:0 30px 60px -20px #000c}
+.card .big{font:44px "Share Tech Mono";line-height:1;margin:6px 0 10px;color:var(--tomato)}
+.card .rowb{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.card .circbox{background:linear-gradient(160deg,var(--pcb),var(--pcb2));border-radius:12px;overflow:auto;max-height:50vh;padding:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:90;font-size:15px;max-width:calc(100% - 32px);transition:opacity .3s}
+.toast[hidden]{display:none}#dName{cursor:pointer;text-decoration:underline dotted}.toast button{margin-left:10px;background:var(--tomato);color:#fff;border:0;border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer;font:600 14px "Chakra Petch"}
+.info>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}.info>summary::-webkit-details-marker{display:none}.info>summary h2{margin:0}.info>summary::after{content:'Mostra';font:600 14px "Chakra Petch";border:1px solid var(--line);border-radius:8px;padding:6px 10px}.info[open]>summary::after{content:'Nascondi'}.info[open]>summary{margin-bottom:10px}
+.labrules>summary{cursor:pointer;font:600 15px "Chakra Petch";min-height:44px;display:flex;align-items:center}.labrules p{margin:4px 0;font-size:14px;color:var(--soft)}
+footer{text-align:center;font-size:13px;color:var(--soft);padding:0 16px 24px}footer a{color:inherit;font-weight:700}
+svg.circ text{font-family:"Share Tech Mono",monospace}
+/* restyle: sobrio e contemporaneo */
+:root{--bg:light-dark(#f5f5f3,#111214);--ink:light-dark(#16171a,#ececea);--soft:light-dark(#5d6066,#9b9ea4);--panel:light-dark(#ffffff,#1a1b1f);--line:light-dark(#dededa,#2c2e33);--body:#1d1e22;--body2:#1d1e22;--tomato:#e5532d;--cream:#f1f1ef;--vfd:#f4f4f2;--pcb:#1a1c21;--pcb2:#15171b;--cu:#e5532d;--pad:#ececea;--chip:#0f1013}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3,.tab,.key,.btn,.brand,.handle,.tools button,.labrules>summary,.info>summary::after,.toast button{font-family:"IBM Plex Sans",system-ui,sans-serif}
+code,.mono,.formula,.steps li b,.pitem,.node .body,.node.gate .lbl,.rec summary b,.card .big,.disp,.port[data-l]::after,svg.circ text{font-family:"IBM Plex Mono",ui-monospace,monospace}
+h1{font-weight:600;letter-spacing:-.01em}h2,h3{font-weight:600}
+.btn{border-radius:8px;font-weight:500}.tab{font-weight:500;border-radius:8px}nav{border-radius:10px}
+.lid .face{background:var(--body);box-shadow:0 20px 40px -24px #000c;border-radius:28px}
+.lid .inside{background:#26272b;box-shadow:none}
+.brand{color:#8d9096;font-weight:500;font-size:12px;letter-spacing:.04em}.brand b{color:#f1f1ef;font-weight:600;font-size:14px}
+.disp{background:#0e0f11;box-shadow:inset 0 0 0 1px #2a2c31;text-shadow:none;color:var(--vfd);border-radius:12px}
+.dexpr{color:#c7c9ce;font-size:16px}
+.dexpr .cur{background:#e5532d33;box-shadow:inset 0 -2px 0 var(--tomato)}.dexpr .cur.h{background:var(--tomato);color:#fff}
+.dval{font-weight:500}.dmeta{color:#7f838a;font-family:"IBM Plex Sans",sans-serif;font-size:12px}
+.key{border-radius:10px;background:#2d2f34;color:#ececea;box-shadow:none;font-weight:500}
+.key:hover{background:#383a40}.key:active{transform:scale(.97);box-shadow:none}
+.key.sm{background:#26282c;color:#b5b8bd}
+.key.big{background:var(--tomato);box-shadow:none;font-weight:600;font-size:26px}.key.big:hover{background:#d24823}
+.key.one{background:var(--cream);color:#16171a;box-shadow:none;font-weight:600;font-size:28px}.key.one:hover{background:#e2e2df}
+.ukeys{border-top:1px solid #ffffff14}.ukeys .key{background:#3a3c42}
+.handle{font-weight:500}
+.pcb{border-color:var(--body);background:radial-gradient(circle at 1px 1px,#ffffff10 1px,transparent 1.5px) 0 0/16px 16px,var(--pcb)}
+.pcbbar .btn,.tools{background:#22252a;border-color:#363940;color:#e6e7e9}
+.tools button{color:#e6e7e9}.tools button:hover{background:#30333a}
+.pcbbar,.pcbnote{color:#a9adb3}
+.benchwrap{background:radial-gradient(circle at 1px 1px,#ffffff12 1.2px,transparent 1.6px) 0 0/22px 22px,var(--pcb);box-shadow:none;border:1px solid var(--line)}
+.node{filter:drop-shadow(0 4px 8px #0006)}
+.node.tok .body{background:#f4f4f2;border:1px solid #c9cbcf;color:#16171a;border-radius:10px}
+.node.tok.var .body{background:#dfe8fb;border-color:#9fb4dd;color:#132344}
+.node.gate .body{border:1px solid #3a3d44;border-radius:8px}.node.gate .lbl{font-weight:500}
+.port{border-width:2px;background:#d9dadd}.port.in{background:#1a1c21}.port[data-l]::after{color:#b5b8bd}
+.wires path{stroke-width:2.5}.wires path.tmp{stroke:#f0a58f}
+.pitem{border-width:1px;font-weight:500}.pitem.tok{background:#f4f4f2;border-color:#c9cbcf}.pitem.var{background:#dfe8fb;border-color:#9fb4dd}.pitem.gate{background:#16171a;border-color:#4a4d55}
+.drawer,.info,.tip{border-radius:14px}.card{border-radius:16px}.card .big{font-size:36px}.card .circbox{background:var(--pcb)}
+.steps li b{border-radius:4px;font-weight:500}.formula{font-size:24px}
+svg.circ g[fill="none"]{stroke:var(--tomato);stroke-width:2.5}svg.circ circle{stroke:var(--tomato);stroke-width:2}svg.circ circle[stroke-dasharray]{stroke:#f4f4f2}svg.circ rect[stroke="#78f2e3"]{stroke:#f4f4f2}svg.circ text[fill="#78f2e3"]{fill:#f4f4f2}svg.circ rect[fill="#17191a"]{fill:#0f1013;stroke:#4a4d55}
+@media(max-width:900px){.cwrap{grid-template-columns:minmax(0,1fr)}.calc{max-width:400px;width:100%;margin:0 auto}.lab{grid-template-columns:minmax(0,1fr)}.drawer{position:static;max-height:none}.benchwrap{height:70vh}}
+@media(max-width:420px){.calc{height:620px}.key.big,.key.one{min-height:66px}}
+@media(prefers-reduced-motion:reduce){.lid{transition:none}.pop,.dexpr .cur{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Calcolatrice eml</h1>
+    <p>L'operatore binario eml(x, y) = eˣ − ln y, insieme alla costante 1, genera tutte le funzioni elementari (A. Odrzywołek, arXiv 2603.21852). Il nome sta per “exp minus log”.</p>
+  </div>
+  <nav role="tablist" aria-label="Schermate">
+    <button class="tab" role="tab" id="t-calc" aria-controls="calcolatrice" aria-selected="true">Calcolatrice</button>
+    <button class="tab" role="tab" id="t-lab" aria-controls="laboratorio" aria-selected="false">Laboratorio</button>
+  </nav>
+</header>
+<main>
+<section class="view" id="calcolatrice" role="tabpanel" aria-labelledby="t-calc">
+  <div class="cwrap">
+    <div class="calc" id="calc">
+      <div class="pcb" aria-label="Circuito interno">
+        <div class="pcbbar">
+          <button class="btn" id="zOut" aria-label="Rimpicciolisci">−</button>
+          <button class="btn" id="zIn" aria-label="Ingrandisci">+</button>
+          <button class="btn" id="expAll">Espandi tutto in eml</button>
+          <span id="pcbInfo"></span>
+        </div>
+        <div class="pcbnote">Ogni blocco è una porta eml: l'ingresso a sinistra va nell'esponenziale, quello a destra nel logaritmo. Tocca un modulo con un nome per aprirlo.</div>
+        <div class="pcbscroll" id="pcbScroll"></div>
+      </div>
+      <div class="lid">
+        <div class="face">
+          <div class="brand"><b>EML‑1</b><span id="memInd"></span><span>calcolatrice a un operatore</span></div>
+          <div class="disp" aria-live="polite">
+            <div class="dexpr" id="dExpr"></div>
+            <div class="dval" id="dVal">0</div>
+            <div class="dmeta"><span id="dName"></span><span id="dSize"></span></div>
+          </div>
+          <div class="keys k7">
+            <button class="key sm" data-k="left" aria-label="Cursore a sinistra">◀</button>
+            <button class="key sm" data-k="right" aria-label="Cursore a destra">▶</button>
+            <button class="key sm" data-k="back" aria-label="Cancella o annulla">⌫</button>
+            <button class="key sm" data-k="ac">AC</button>
+            <button class="key sm" data-k="mc">MC</button>
+            <button class="key sm" data-k="mr">MR</button>
+            <button class="key sm" data-k="ms">MS</button>
+          </div>
+          <div class="keys k2">
+            <button class="key big" data-k="eml">eml</button>
+            <button class="key one" data-k="one">1</button>
+          </div>
+          <div class="ukeys" id="uKeys"></div>
+        </div>
+        <div class="inside"></div>
+      </div>
+      <button class="handle" id="lift" aria-pressed="false">Solleva il frontalino</button>
+    </div>
+    <details class="info">
+      <summary><h2>Come si usa</h2></summary>
+      <div class="formula">eml(x, y) = eˣ − ln y</div>
+      <p>La calcolatrice ha un solo operatore. Il tasto <b>eml</b> apre due caselle vuote, il tasto <b>1</b> riempie la prima casella libera. Quando non restano caselle, il display mostra il valore.</p>
+      <ul class="steps">
+        <li><b>eml 1 1</b><span>eml(1, 1) = e¹ − ln 1 = e ≈ 2,71828</span></li>
+        <li><b>eml eml 1 1 1</b><span>eml(e, 1) = eᵉ ≈ 15,15426</span></li>
+        <li><b>eml 1 eml eml 1 1 1</b><span>e − ln(eᵉ) = 0</span></li>
+      </ul>
+      <p>Con un risultato già calcolato, <b>eml</b> lo usa come primo argomento. <b>◀ ▶</b> spostano il cursore nella formula: su una casella vuota il tasto la riempie, su un pezzo già scritto 1 lo sostituisce ed eml lo avvolge. <b>⌫</b> svuota il pezzo sotto il cursore (o annulla l'ultimo tasto), <b>AC</b> azzera. <b>MS</b> salva in memoria l'intero circuito, <b>MR</b> lo inserisce dove c'è il cursore.</p>
+      <p>Solleva il frontalino per vedere il retro: l'espressione è un albero di porte eml identiche collegate da fili, come nella grammatica dell'articolo S → 1 | eml(S, S).</p>
+      <p>I tasti in più (e, ln, +, π, i…) si sbloccano nel <a href="#laboratorio">Laboratorio</a>, quando vengono costruiti. Ogni nuovo tasto è un circuito di porte eml e costanti 1.</p>
+      <p class="small">Tastiera: 1, E per eml, frecce, Backspace, Esc per AC, L per sollevare. I calcoli usano i numeri complessi con il logaritmo principale, come nell'articolo; per questo ln(−1) = iπ.</p>
+    </details>
+  </div>
+</section>
+
+<section class="view" id="laboratorio" role="tabpanel" aria-labelledby="t-lab" hidden>
+  <div class="lab">
+    <aside class="drawer" aria-label="Pezzi">
+      <div>
+        <h3 id="progTxt">Scoperte</h3>
+        <div class="prog"><i id="progBar"></i></div>
+      </div>
+      <div><h3>Elementi</h3><div class="pal" id="palBase"></div></div>
+      <div><h3>Scoperte</h3><div class="pal" id="palFound"></div></div>
+      <div>
+        <button class="btn" id="hintBtn">Suggerimento</button>
+        <div class="hint" id="hint" hidden></div>
+      </div>
+      <details class="rec" id="recBox"><summary><h3 style="margin:0">Ricettario</h3></summary><div id="rec"></div></details>
+      <button class="btn" id="resetAll">Azzera tutti i progressi</button>
+    </aside>
+    <div>
+      <div class="tip" id="tip"></div>
+      <div class="benchwrap" id="benchWrap">
+        <div class="bench" id="bench">
+          <svg class="wires" id="wires"></svg>
+        </div>
+      </div>
+      <div class="benchbar">
+        <button class="btn" id="clearBench">Svuota il banco</button>
+        <details class="labrules"><summary>Regole del laboratorio</summary><p>Trascina un pezzo sopra un altro per fonderli in eml(trascinato, bersaglio). Trascina dalle porte circolari per collegare i fili. Tocca un pezzo per scambiarlo, scomporlo o vederne il circuito.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Creato da Davide Palmigiani - <a href="https://sites.google.com/view/cuwihwin-root/home-page" target="_blank" rel="noopener">ROOT</a></footer>
+<div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="mCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+/* ================= aritmetica complessa ================= */
+const C=(re,im=0)=>({re,im:im||0});
+const cexp=z=>{const m=Math.exp(z.re);return z.im===0?C(m):C(m*Math.cos(z.im),m*Math.sin(z.im))};
+const clog=z=>C(Math.log(Math.hypot(z.re,z.im)),Math.atan2(z.im||0,z.re));
+const cadd=(a,b)=>C(a.re+b.re,a.im+b.im),csub=(a,b)=>C(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cpow=(a,b)=>cexp(cmul(b,clog(a)));
+const I=C(0,1),cneg=a=>C(-a.re,-a.im);
+const ccos=x=>cmul(C(.5),cadd(cexp(cmul(I,x)),cexp(cneg(cmul(I,x)))));
+const csin=x=>cdiv(csub(cexp(cmul(I,x)),cexp(cneg(cmul(I,x)))),C(0,2));
+const ceml=(a,b)=>csub(cexp(a),clog(b));
+
+/* ================= alberi ================= */
+const ONE={t:'1'},HOLE={t:'h'},V=n=>({t:'v',n}),X=V('x'),Y=V('y');
+const eml=(a,b)=>({t:'e',a,b}),F=(id,...args)=>({t:'f',id,args});
+let DEFS={};
+function ev(n,env){switch(n.t){case '1':return C(1);case 'v':return env[n.n];case 'e':return ceml(ev(n.a,env),ev(n.b,env));
+  case 'f':{const d=DEFS[n.id],e={};d.vars.forEach((v,i)=>e[v]=ev(n.args[i],env));return ev(d.tree,e)}}return C(NaN)}
+function sz(n,s){switch(n.t){case '1':case 'h':return 1;case 'v':return s&&s[n.n]!=null?s[n.n]:1;case 'e':return 1+sz(n.a,s)+sz(n.b,s);
+  case 'f':{const d=DEFS[n.id],s2={};d.vars.forEach((v,i)=>s2[v]=sz(n.args[i],s));return sz(d.tree,s2)}}return 1}
+const gates=n=>{const s=sz(n);return (s-1)/2};
+const complete=n=>n.t==='h'?false:n.t==='e'?complete(n.a)&&complete(n.b):n.t==='f'?n.args.every(complete):true;
+const hasOp=n=>n.t==='e'||n.t==='f';
+const swapV=n=>n.t==='v'?V(n.n==='x'?'y':'x'):n.t==='e'?eml(swapV(n.a),swapV(n.b)):n.t==='f'?F(n.id,...n.args.map(swapV)):n;
+function fillHole(n,s){if(n.t==='h')return[s,true];
+  if(n.t==='e'){let[a,ok]=fillHole(n.a,s);if(ok)return[eml(a,n.b),true];let[b,ok2]=fillHole(n.b,s);return[eml(n.a,b),ok2]}
+  if(n.t==='f'){const args=n.args.slice();for(let i=0;i<args.length;i++){const[r,ok]=fillHole(args[i],s);if(ok){args[i]=r;return[F(n.id,...args),true]}}}
+  return[n,false]}
+
+/* ================= bersagli da scoprire ================= */
+const E=Math.E,inf=(a,o,b,top)=>top?`${a} ${o} ${b}`:`(${a} ${o} ${b})`;
+const T=[
+{id:'e',sym:'e',name:'Numero di Nepero e',vars:[],f:()=>C(E),expl:'eml(1, 1) = e¹ − ln 1 = e − 0 = e. È la costante più semplice generata dall\'operatore: una sola porta.',hint:'Combina 1 con 1.',recipe:'eml(1, 1)'},
+{id:'exp',sym:'eˣ',name:'Esponenziale',vars:['x'],f:x=>cexp(x),pr:a=>a[0]==='x'?'eˣ':a[0]==='y'?'eʸ':`exp(${a[0]})`,expl:'eml(x, 1) = eˣ − ln 1 = eˣ. Con 1 come secondo argomento il termine logaritmico si annulla. È la prima identità riportata nell\'articolo.',hint:'Se nel secondo ingresso c\'è 1, il logaritmo vale zero.',recipe:'eml(x, 1)'},
+{id:'emx',sym:'e−x',name:'e meno x',vars:['x'],f:x=>csub(C(E),x),pr:(a,t)=>inf('e','−',a[0],t),expl:'eml(1, eˣ) = e − ln(eˣ) = e − x. Il logaritmo nel secondo argomento inverte l\'esponenziale.',hint:'Metti eˣ nel secondo ingresso (a destra) di un eml con 1 a sinistra.',recipe:'eml(1, eml(x, 1))'},
+{id:'ee',sym:'eᵉ',name:'e alla e',vars:[],f:()=>C(Math.exp(E)),expl:'eml(e, 1) = eᵉ ≈ 15,154. Si ottiene con due porte.',hint:'Usa e come primo argomento e 1 come secondo.',recipe:'eml(eml(1, 1), 1)'},
+{id:'zero',sym:'0',name:'Zero',vars:[],f:()=>C(0),expl:'eml(1, eᵉ) = e − ln(eᵉ) = e − e = 0. La grammatica S → 1 | eml(S, S) non contiene lo zero come simbolo: si ottiene con tre porte.',hint:'Valuta e − x in x = e.',recipe:'eml(1, eml(eml(1, 1), 1))'},
+{id:'ln',sym:'ln',name:'Logaritmo naturale',vars:['x'],f:clog,pr:a=>`ln(${a[0]})`,expl:'Tre passi: eml(1, x) = e − ln x; poi eml(e − ln x, 1) = e^(e − ln x) = eᵉ / x; infine eml(1, eᵉ/x) = e − ln(eᵉ/x) = e − (e − ln x) = ln x. È la seconda formula dell\'articolo; da essa derivano tutte le operazioni successive.',hint:'Parti da eml(1, x), mettilo dentro un esponenziale, e poi usa il risultato come secondo argomento di un altro eml con 1 a sinistra.',recipe:'eml(1, eml(eml(1, x), 1))'},
+{id:'idx',sym:'x',name:'Identità',vars:['x'],noKey:true,f:x=>x,pr:a=>a[0],expl:'ln(eˣ) = x (o e^(ln x) = x). Nel campo complesso l\'identità vale dove il ramo principale del logaritmo non introduce salti di 2πi.',hint:'Componi esponenziale e logaritmo.',recipe:'ln(eˣ)'},
+{id:'xm1',sym:'x−1',name:'x meno 1',vars:['x'],f:x=>csub(x,C(1)),pr:(a,t)=>inf(a[0],'−','1',t),expl:'eml(ln x, e) = e^(ln x) − ln e = x − 1. L\'esponenziale disfa il logaritmo a sinistra, e ln e = 1 a destra.',hint:'Nel primo ingresso metti ln x, nel secondo e.',recipe:'eml(ln x, e)'},
+{id:'omx',sym:'1−x',name:'1 meno x',vars:['x'],f:x=>csub(C(1),x),pr:(a,t)=>inf('1','−',a[0],t),expl:'eml(0, eˣ) = e⁰ − ln(eˣ) = 1 − x.',hint:'Usa lo 0 nel primo ingresso e eˣ nel secondo.',recipe:'eml(0, eml(x, 1))'},
+{id:'sub',sym:'−',name:'Sottrazione',vars:['x','y'],f:(x,y)=>csub(x,y),pr:(a,t)=>inf(a[0],'−',a[1],t),expl:'eml(ln x, eʸ) = e^(ln x) − ln(eʸ) = x − y. La sottrazione è già contenuta nell\'operatore: è sufficiente comporre exp e ln con le rispettive inverse.',hint:'Generalizza x − 1: al posto di e metti eʸ nel secondo ingresso.',recipe:'eml(ln x, eml(y, 1))'},
+{id:'neg',sym:'−x',name:'Opposto',vars:['x'],f:cneg,pr:a=>`−${a[0]}`,expl:'La forma 0 − x richiederebbe ln 0, che non è definito. Si usa quindi (1 − x) − 1 = −x, che evita lo zero.',hint:'Sottrai 1 da 1 − x.',recipe:'(1 − x) − 1'},
+{id:'m1',sym:'−1',name:'Meno uno',vars:[],f:()=>C(-1),expl:'−1 è l\'opposto di 1 (oppure 0 − 1). Da qui si passa ai numeri complessi, poiché ln(−1) non è reale.',hint:'Applica l\'opposto a 1.',recipe:'−(1)'},
+{id:'add',sym:'+',name:'Addizione',vars:['x','y'],f:cadd,pr:(a,t)=>inf(a[0],'+',a[1],t),expl:'x + y = x − (−y). In eml la somma richiede più porte della sottrazione.',hint:'Sottrai l\'opposto.',recipe:'x − (−y)'},
+{id:'two',sym:'2',name:'Due',vars:[],f:()=>C(2),expl:'2 = 1 + 1. In eml puro richiede 15 porte.',hint:'Somma 1 e 1.',recipe:'1 + 1'},
+{id:'inv',sym:'1/x',name:'Reciproco',vars:['x'],f:x=>cdiv(C(1),x),pr:a=>`1/${a[0].length>2?'('+a[0]+')':a[0]}`,expl:'1/x = e^(−ln x): il reciproco corrisponde a un cambio di segno del logaritmo.',hint:'Esponenziale dell\'opposto del logaritmo.',recipe:'exp(−ln x)'},
+{id:'mul',sym:'×',name:'Moltiplicazione',vars:['x','y'],f:cmul,pr:(a,t)=>inf(a[0],'×',a[1],t),expl:'x · y = e^(ln x + ln y): i logaritmi trasformano i prodotti in somme. Vale per x e y diversi da zero (ln 0 non è definito).',hint:'Somma dei logaritmi, seguita dall\'esponenziale.',recipe:'exp(ln x + ln y)'},
+{id:'div',sym:'÷',name:'Divisione',vars:['x','y'],f:cdiv,pr:(a,t)=>inf(a[0],'÷',a[1],t),expl:'x / y = e^(ln x − ln y).',hint:'Come la moltiplicazione, ma sottraendo i logaritmi.',recipe:'exp(ln x − ln y)'},
+{id:'half',sym:'½',name:'Un mezzo',vars:[],f:()=>C(.5),expl:'½ = 1/2: il reciproco di 2.',hint:'Reciproco di 2.',recipe:'1/2'},
+{id:'sq',sym:'x²',name:'Quadrato',vars:['x'],f:x=>cmul(x,x),pr:a=>`(${a[0]})²`,expl:'x² = x · x: lo stesso argomento su entrambi gli ingressi della moltiplicazione.',hint:'Moltiplica x per sé stesso.',recipe:'x × x'},
+{id:'pow',sym:'xʸ',name:'Potenza',vars:['x','y'],f:cpow,pr:a=>`(${a[0]})^(${a[1]})`,expl:'xʸ = e^(y · ln x), definizione della potenza nel campo complesso.',hint:'Esponenziale di y per ln x.',recipe:'exp(y × ln x)'},
+{id:'sqrt',sym:'√',name:'Radice quadrata',vars:['x'],f:x=>cpow(x,C(.5)),pr:a=>`√(${a[0]})`,expl:'√x = x^½ = e^(½ ln x).',hint:'Potenza con esponente ½.',recipe:'x ^ ½'},
+{id:'log',sym:'log',name:'Logaritmo in base y',vars:['x','y'],f:(x,y)=>cdiv(clog(x),clog(y)),pr:a=>`log_${a[1]}(${a[0]})`,expl:'log_y x = ln x / ln y: il cambio di base.',hint:'Dividi un logaritmo per un altro.',recipe:'ln x ÷ ln y'},
+{id:'ipi',sym:'iπ',name:'i per pi greco',vars:[],f:()=>C(0,Math.PI),expl:'ln(−1) = iπ. Con il logaritmo principale dei complessi, il logaritmo di un numero negativo esiste: è l\'identità di Eulero e^(iπ) = −1 letta in senso inverso. Da iπ si ricavano π e i.',hint:'Il logaritmo di −1.',recipe:'ln(−1)'},
+{id:'pi',sym:'π',name:'Pi greco',vars:[],f:()=>C(Math.PI),expl:'(iπ)² = −π², quindi −(iπ)² = π² e la radice dà π.',hint:'Eleva iπ al quadrato, cambia segno, fai la radice.',recipe:'√(−(iπ × iπ))'},
+{id:'i',sym:'i',name:'Unità immaginaria',vars:[],f:()=>I,expl:'i = iπ / π. Oppure √(−1).',hint:'Dividi iπ per π.',recipe:'iπ ÷ π'},
+{id:'cos',sym:'cos',name:'Coseno',vars:['x'],f:ccos,pr:a=>`cos(${a[0]})`,expl:'cos x = (e^(ix) + e^(−ix)) / 2, dalla formula di Eulero. Con la ricetta classica sono quasi 400 porte eml.',hint:'Media fra e^(ix) e e^(−ix).',recipe:'½ × (exp(i × x) + exp(−(i × x)))'},
+{id:'sin',sym:'sin',name:'Seno',vars:['x'],f:csin,pr:a=>`sin(${a[0]})`,expl:'sin x = (e^(ix) − e^(−ix)) / (2i), dalla formula di Eulero.',hint:'Differenza fra e^(ix) e e^(−ix), divisa per 2i.',recipe:'(exp(i × x) − exp(−(i × x))) ÷ (2 × i)'},
+];
+const TB=Object.fromEntries(T.map(t=>[t.id,t]));
+const SAMPLES=[[C(.73,.21),C(1.37,-.15)],[C(1.61,-.27),C(.58,.33)],[C(2.2,.1),C(1.9,.4)]];
+const sig=fn=>SAMPLES.map(([x,y])=>{try{return fn(x,y)}catch(e){return C(NaN)}});
+const TSIG=T.map(t=>({t,s:sig(t.f),sw:t.vars.length===2?sig((x,y)=>t.f(y,x)):null}));
+const close=(a,b)=>a.every((z,i)=>{const w=b[i];const d=Math.hypot(z.re-w.re,z.im-w.im);return isFinite(d)&&d<=1e-7*(1+Math.hypot(w.re,w.im))});
+const mcache=new Map();
+function match(tree){if(!tree||!complete(tree)||!hasOp(tree))return null;const k=JSON.stringify(tree);if(mcache.has(k))return mcache.get(k);
+  const s=sig((x,y)=>ev(tree,{x,y}));let r=null;
+  for(const o of TSIG){if(close(s,o.s)){r={t:o.t,sw:false};break}if(o.sw&&close(s,o.sw)){r={t:o.t,sw:true};break}}
+  mcache.set(k,r);return r}
+
+/* ================= stato salvato ================= */
+const KEY='eml-calcolatrice-v1';let S;
+const fresh=()=>({found:[],keys:[],defs:{},mem:null,board:null});
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+DEFS=S.defs;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ================= stampa ================= */
+function pr(n,top=true,o={},p='r'){let s;switch(n.t){case '1':s='1';break;case 'v':s=n.n;break;
+  case 'h':s='□';break;
+  case 'e':s=`eml(${pr(n.a,true,o,p+'a')}, ${pr(n.b,true,o,p+'b')})`;break;
+  case 'f':{const t=TB[n.id];if(!n.args.length){s=t.sym;break}const a=n.args.map((x,i)=>pr(x,false,o,p+i));s=t.pr(a,top);break}default:s='?'}
+  return o.sel===p?`<span class="cur${n.t==='h'?' h':''}">${s}</span>`:s}
+const plain=s=>s.replace(/<[^>]+>/g,'');
+function fmtN(x){if(!isFinite(x))return isNaN(x)?'?':(x>0?'∞':'−∞');const a=Math.abs(x);
+  let s=(a!==0&&(a>=1e10||a<1e-6))?x.toExponential(6).replace(/\.?0+e/,'e'):(+x.toPrecision(10)).toString();return s.replace('-','−').replace('.',',')}
+function fmtC(z){if(isNaN(z.re)||isNaN(z.im))return 'indefinito';const m=Math.max(1,Math.hypot(z.re,z.im));
+  const re=Math.abs(z.re)<1e-11*m?0:z.re,im=Math.abs(z.im)<1e-11*m?0:z.im;if(im===0)return fmtN(re);
+  const ims=(Math.abs(im)===1?'':fmtN(Math.abs(im)))+'i';if(re===0)return (im<0?'−':'')+ims;return fmtN(re)+(im<0?' − ':' + ')+ims}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+
+/* ================= circuito (retro) ================= */
+function renderCircuit(tree,opt){const MAXN=2600;let count=0,capped=false;
+  function d(n,path,env){count++;
+    if(n.t==='1')return{k:'1'};if(n.t==='h')return{k:'h'};
+    if(n.t==='v')return env&&env[n.n]?env[n.n]:{k:'v',n:n.n};
+    if(n.t==='e')return{k:'g',ch:[d(n.a,path+'a',env),d(n.b,path+'b',env)]};
+    const want=opt.all||opt.open.has(path);
+    if(want&&count+sz(n)<MAXN){const df=DEFS[n.id],e2={};df.vars.forEach((v,i)=>e2[v]=d(n.args[i],path+i,env));const r=d(df.tree,path+'/',e2);return{...r,badge:{id:n.id,path}}}
+    if(want)capped=true;
+    return{k:'c',id:n.id,path,ch:n.args.map((a,i)=>d(a,path+i,env))}}
+  const root=d(tree,'r',null);
+  const SX=46,SY=70;let leaf=0,maxD=0;
+  (function lay(n,dep){n.y=dep*SY+60;maxD=Math.max(maxD,dep);if(!n.ch||!n.ch.length){n.x=leaf++*SX+30;return}n.ch.forEach(c=>lay(c,dep+1));n.x=(n.ch[0].x+n.ch[n.ch.length-1].x)/2})(root,0);
+  const W=Math.max(leaf*SX+20,220),H=maxD*SY+110;let wires='',parts='';
+  const pins=n=>{const k=n.ch.length;return n.ch.map((c,i)=>n.x+(k===1?0:(i/(k-1)-.5)*Math.min(26,10+8*k)))};
+  (function draw(n){if(n.ch&&n.ch.length){const px=pins(n);n.ch.forEach((c,i)=>{const my=n.y+30;wires+=`<path d="M${px[i]} ${n.y+16}V${my}H${c.x}V${c.y-14}"/>`;draw(c)})}
+    if(n.k==='g')parts+=`<g><rect x="${n.x-20}" y="${n.y-15}" width="40" height="30" rx="4" fill="#17191a" stroke="#555"/><text x="${n.x}" y="${n.y+5}" fill="#fff" font-size="13" text-anchor="middle">eml</text>${n.badge?`<g class="bd" data-p="${esc(n.badge.path)}" style="cursor:pointer"><rect x="${n.x-22}" y="${n.y-32}" width="${Math.max(30,TB[n.badge.id].sym.length*9+14)}" height="16" rx="8" fill="#ff5b39"/><text x="${n.x-15}" y="${n.y-20}" fill="#fff" font-size="12">${esc(TB[n.badge.id].sym)} ▴</text></g>`:''}</g>`;
+    else if(n.k==='1')parts+=`<circle cx="${n.x}" cy="${n.y}" r="13" fill="#d5dbd7" stroke="#e39a52" stroke-width="3"/><text x="${n.x}" y="${n.y+5}" font-size="14" text-anchor="middle" fill="#13201c">1</text>`;
+    else if(n.k==='v')parts+=`<circle cx="${n.x}" cy="${n.y}" r="13" fill="#bfe6ff" stroke="#e39a52" stroke-width="3"/><text x="${n.x}" y="${n.y+5}" font-size="14" text-anchor="middle" fill="#0b2433">${esc(n.n)}</text>`;
+    else if(n.k==='h')parts+=`<circle cx="${n.x}" cy="${n.y}" r="13" fill="none" stroke="#78f2e3" stroke-width="2" stroke-dasharray="4 3"/><text x="${n.x}" y="${n.y+5}" font-size="13" text-anchor="middle" fill="#78f2e3">?</text>`;
+    else if(n.k==='c'){const t=TB[n.id],w=Math.max(44,t.sym.length*10+22);parts+=`<g class="chip" data-p="${esc(n.path)}" style="cursor:pointer"><rect x="${n.x-w/2}" y="${n.y-16}" width="${w}" height="32" rx="6" fill="#2a1a14" stroke="#ff5b39" stroke-width="2"/><text x="${n.x}" y="${n.y+5}" fill="#ffd9c9" font-size="14" text-anchor="middle">${esc(t.sym)}</text></g>`}})(root);
+  const z=opt.zoom||1;
+  const head=`<rect x="${root.x-46}" y="6" width="92" height="22" rx="4" fill="#091113" stroke="#78f2e3"/><text x="${root.x}" y="22" fill="#78f2e3" font-size="12" text-anchor="middle">DISPLAY</text>`;
+  return{svg:`<svg class="circ" width="${W*z}" height="${H*z}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#e39a52" stroke-width="3" stroke-linejoin="round">${wires}<path d="M${root.x} 28V${root.y-15}"/></g>${head}${parts}</svg>`,capped}}
+function bindCircuit(box,st,redraw){box.onclick=e=>{const g=e.target.closest('.chip,.bd');if(!g)return;const p=g.dataset.p;st.all=false;if(g.classList.contains('chip'))st.open.add(p);else{for(const q of [...st.open])if(q.startsWith(p))st.open.delete(q)}redraw()}}
+
+/* ================= calcolatrice ================= */
+let calc={tree:HOLE,hist:[]};const pst={open:new Set(),all:false,zoom:1};
+function press(k){const keyTree=k==='one'?ONE:k==='eml'?eml(HOLE,HOLE):k==='mr'?S.mem:F(k,...DEFS[k].vars.map(()=>HOLE));
+  if(!keyTree)return toast('La memoria è vuota');
+  snap();const t=calc.tree;const P=calc.cur??(firstHole(t)||'r');const tgt=getAt(t,P);
+  const nt=setAt(t,P,tgt.t==='h'||complete(keyTree)?keyTree:fillHole(keyTree,tgt)[0]);
+  calc.tree=nt;calc.cur=firstHole(nt,paths(nt).indexOf(P))||firstHole(nt);pst.open.clear();showCalc()}
+function getAt(t,p){for(const c of p.slice(1))t=c==='a'?t.a:c==='b'?t.b:t.args[+c];return t}
+function setAt(t,p,s){if(p.length<=1)return s;const c=p[1],rest='r'+p.slice(2);if(c==='a')return eml(setAt(t.a,rest,s),t.b);if(c==='b')return eml(t.a,setAt(t.b,rest,s));const args=t.args.slice();args[+c]=setAt(args[+c],rest,s);return F(t.id,...args)}
+function paths(t,p='r',out=[]){out.push(p);if(t.t==='e'){paths(t.a,p+'a',out);paths(t.b,p+'b',out)}else if(t.t==='f')t.args.forEach((a,i)=>paths(a,p+i,out));return out}
+function firstHole(t,from=0){const ps=paths(t);for(let i=Math.max(0,from);i<ps.length;i++)if(getAt(t,ps[i]).t==='h')return ps[i];return null}
+function snap(){calc.hist.push({tree:calc.tree,cur:calc.cur})}
+function backspace(){if(calc.cur&&getAt(calc.tree,calc.cur).t!=='h'){snap();calc.tree=setAt(calc.tree,calc.cur,HOLE);pst.open.clear();showCalc();return}
+  const h=calc.hist.pop();if(h){calc.tree=h.tree;calc.cur=h.cur}pst.open.clear();showCalc()}
+function move(d){const t=calc.tree;if(t.t==='h')return;const ps=paths(t);const eff=calc.cur??(complete(t)?null:firstHole(t));let i=eff?ps.indexOf(eff):ps.length;i+=d;
+  calc.cur=i<0?ps[0]:i>=ps.length?null:ps[i];showCalc()}
+function showCalc(){const t=calc.tree;const sel=calc.cur??(complete(t)?null:firstHole(t));const de=$('dExpr');de.innerHTML=t.t==='h'?'<span class="cur h">□</span> premi eml o 1':pr(t,true,{sel})+(sel?'':'<span class="caret">▏</span>');const cc=de.querySelector('.cur');if(cc)de.scrollTop=Math.max(0,cc.offsetTop-8);
+  const done=complete(t);let name='';
+  if(done){const v=ev(t,{});$('dVal').textContent=fmtC(v);const m=match(t);if(m){name='= '+m.t.sym+' · '+m.t.name;if(!S.found.includes(m.t.id)&&!m.t.vars.length)discover(m.t,t,false)}}
+  else $('dVal').textContent=t.t==='h'?'0':'…';
+  $('dName').textContent=name;const g=t.t==='h'?0:gates(t);$('dSize').textContent=t.t==='h'?'':`${fmtN(g)} ${g===1?"porta":"porte"} eml`;
+  $('memInd').textContent=S.mem?'M':'';drawPcb()}
+function drawPcb(){const box=$('pcbScroll');if(calc.tree.t==='h'){box.innerHTML='<p class="pcbnote">Il circuito è vuoto. Premi eml o 1 sul frontalino.</p>';$('pcbInfo').textContent='';return}
+  const total=sz(calc.tree);const r=renderCircuit(calc.tree,pst);box.innerHTML=r.svg;
+  $('expAll').textContent=pst.all?'Mostra i moduli':'Espandi tutto in eml';
+  $('pcbInfo').textContent=r.capped?'Troppo grande per espanderlo tutto':`${fmtN((total-1)/2)} porte, ${fmtN((total+1)/2)} uni`}
+function renderKeys(){const box=$('uKeys');const ks=S.keys.filter(k=>DEFS[k]);
+  box.innerHTML=ks.length?ks.map(k=>`<button class="key" data-k="${esc(k)}" title="${esc(TB[k].name)}">${esc(TB[k].sym)}</button>`).join(''):'<div class="empty">Qui compariranno i tasti che sblocchi nel Laboratorio.</div>'}
+document.querySelector('.lid').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k==='ac'){calc={tree:HOLE,hist:[]};showCalc()}else if(k==='back')backspace();else if(k==='left')move(-1);else if(k==='right')move(1);
+  else if(k==='mc'){S.mem=null;save();showCalc();toast('Memoria cancellata')}
+  else if(k==='ms'){if(!complete(calc.tree)||calc.tree.t==='h')return toast('Completa prima l\'espressione');S.mem=calc.tree;save();showCalc();toast('Circuito salvato in memoria')}
+  else press(k)});
+function setLift(on){$('calc').classList.toggle('lifted',on);$('lift').setAttribute('aria-pressed',on);$('lift').textContent=on?'Richiudi il frontalino':'Solleva il frontalino'}
+$('lift').onclick=()=>setLift(!$('calc').classList.contains('lifted'));
+$('zIn').onclick=()=>{pst.zoom=Math.min(2.5,pst.zoom*1.25);drawPcb()};$('zOut').onclick=()=>{pst.zoom=Math.max(.15,pst.zoom/1.25);drawPcb()};
+$('expAll').onclick=()=>{pst.all=!pst.all;if(!pst.all)pst.open.clear();drawPcb()};
+bindCircuit($('pcbScroll'),pst,drawPcb);
+document.addEventListener('keydown',e=>{if($('calcolatrice').hidden||!$('modal').hidden||e.target.closest('input,textarea')||e.ctrlKey||e.metaKey)return;
+  const k=e.key.toLowerCase();if(k==='1')press('one');else if(k==='e')press('eml');else if(k==='backspace')backspace();else if(k==='arrowleft')move(-1);else if(k==='arrowright')move(1);
+  else if(k==='escape'){calc={tree:HOLE,hist:[]};showCalc()}else if(k==='l')setLift(!$('calc').classList.contains('lifted'));else return;e.preventDefault()});
+
+/* ================= scoperte ================= */
+const queue=[];
+function discover(t,tree,sw){if(S.found.includes(t.id))return;S.defs[t.id]={vars:t.vars,tree:sw?swapV(tree):tree};S.found.push(t.id);save();mcache.clear();setTimeout(()=>{queue.push(t.id);if(queue.length===1)showDisc()},1600);renderDrawer()}
+function openCard(id){queue.length=0;queue.push(id);showDisc()}
+function showDisc(){const id=queue[0];if(!id)return;const t=TB[id],d=DEFS[id];const g=gates(d.tree);
+  const form=t.vars.length?t.pr(t.vars,true):t.sym;
+  $('mCard').innerHTML=`<p class="small">Scoperta ${S.found.length} di ${T.length}</p><h2 id="mTitle">${esc(t.name)}</h2><div class="big">${esc(form)}</div>
+   <p>${esc(t.expl)}</p><p class="small">Circuito costruito: ${esc(plain(pr(d.tree)))}<br>In eml puro: ${fmtN(g)} ${g===1?"porta":"porte"} eml.</p>
+   <div class="rowb">${t.noKey||S.keys.includes(id)?'':`<button class="btn pri" data-a="key">Aggiungi il tasto ${esc(t.sym)} alla calcolatrice</button>`}<button class="btn" data-a="close">${t.noKey?'Chiudi':'Chiudi'}</button></div>`;
+  $('modal').hidden=false;$('mCard').querySelector('button').focus()}
+$('modal').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(e.target===$('modal'))return closeModal();if(!a)return;
+  if(a==='key'){const id=queue[0];if(!S.keys.includes(id))S.keys.push(id);save();renderKeys();renderDrawer();toast(`Tasto ${TB[id].sym} aggiunto alla calcolatrice`)}
+  closeModal()});
+function closeModal(){$('modal').hidden=true;if(queue.length&&$('mCard').querySelector('[data-a=key],[data-a=close]'))queue.shift();if(queue.length)setTimeout(showDisc,250)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden){e.stopImmediatePropagation();closeModal()}},true);
+
+/* ================= laboratorio ================= */
+let B=S.board||{nodes:[],wires:[],n:0};const bench=$('bench'),wrap=$('benchWrap');let sel=null;
+function seed(){B={nodes:[],wires:[],n:0};const nar=innerWidth<600;[['tok',ONE,80,90],['tok',ONE,80,200],['tok',X,80,310],['tok',Y,80,420]].forEach(([k,t,x,y])=>addNode({kind:k,tree:t,x,y}));addNode({kind:'gate',gid:'eml',x:nar?140:340,y:nar?150:220})}
+function addNode(o){const n={id:'n'+(++B.n),...o};B.nodes.push(n);return n}
+const nodeById=id=>B.nodes.find(n=>n.id===id);
+const arity=g=>g==='eml'?2:DEFS[g]?DEFS[g].vars.length:0;
+function exprOf(n,seen=new Set()){if(!n)return null;if(n.kind==='tok')return n.tree;if(seen.has(n.id))return null;seen.add(n.id);
+  const args=[];for(let i=0;i<arity(n.gid);i++){const w=B.wires.find(w=>w.to===n.id&&w.slot===i);const a=w&&exprOf(nodeById(w.from),new Set(seen));if(!a)return null;args.push(a)}
+  return n.gid==='eml'?eml(args[0],args[1]):F(n.gid,...args)}
+function label(tree){const m=match(tree);if(m){const t=m.t;return{txt:t.vars.length?t.pr(m.sw?t.vars.slice().reverse():t.vars,true):t.sym,known:true}}
+  const s=plain(pr(tree));return{txt:s.length>26?s.slice(0,25)+'…':s,known:false,full:s}}
+function valTxt(tree){if(/"t":"v"/.test(JSON.stringify(tree)))return 'f('+[...new Set(JSON.stringify(tree).match(/"n":"[xy]"/g).map(s=>s[5]))].sort().join(', ')+')';return '≈ '+fmtC(ev(tree,{}))}
+function renderBench(){bench.querySelectorAll('.node,.tools').forEach(e=>e.remove());
+  for(const n of B.nodes){const el=document.createElement('div');el.className='node '+n.kind;el.dataset.id=n.id;el.style.left=n.x+'px';el.style.top=n.y+'px';
+    const ex=exprOf(n);let lb=ex?label(ex):null;if(lb&&lb.known)el.classList.add('known');if(n.id===sel)el.classList.add('sel');if(n.fresh){el.classList.add('pop');delete n.fresh}
+    if(n.kind==='tok'){if(n.tree.t==='v')el.classList.add('var');el.innerHTML=`<div class="body"><div class="lbl" title="${esc(lb?.full||lb?.txt||'')}">${esc(n.tree.t==='1'?'1':n.tree.t==='v'?n.tree.n:lb.txt)}</div></div><div class="port out" data-n="${n.id}"></div>`}
+    else{const ar=arity(n.gid),names=n.gid==='eml'?['x','y']:DEFS[n.gid].vars;let ins='';for(let i=0;i<ar;i++){const on=B.wires.some(w=>w.to===n.id&&w.slot===i);ins+=`<div class="port in${on?' on':''}" data-n="${n.id}" data-s="${i}" data-l="${names[i]}"></div>`}
+      const title=n.gid==='eml'?'eml':TB[n.gid].sym;el.innerHTML=`<div class="ins">${ins}</div><div class="body"><div class="lbl">${esc(title)}</div></div><div class="port out" data-n="${n.id}"></div>`}
+    bench.appendChild(el)}
+  if(sel&&nodeById(sel))showTools(nodeById(sel));drawWires();detect();
+  const nTok=B.nodes.length;$('tip').innerHTML=S.found.length?(S.found.length<4?'Ogni scoperta compare nel pannello a sinistra come nuovo componente.':'Le operazioni scoperte sono disponibili come porte con ingressi: collegale per costruire circuiti più ampi.'):'Per iniziare, trascina un <b>1</b> sull\'altro <b>1</b>: il componente trascinato diventa il primo argomento di eml.';
+  S.board=B;save()}
+function portPos(el){const r=el.getBoundingClientRect(),b=bench.getBoundingClientRect();return[r.left-b.left+r.width/2,r.top-b.top+r.height/2]}
+const curve=(a,b)=>{const dx=Math.max(40,Math.abs(b[0]-a[0])/2);return `M${a[0]} ${a[1]}C${a[0]+dx} ${a[1]},${b[0]-dx} ${b[1]},${b[0]} ${b[1]}`};
+let tmpWire='';
+function drawWires(){let s='';for(const w of B.wires){const o=bench.querySelector(`.port.out[data-n="${w.from}"]`),i=bench.querySelector(`.port.in[data-n="${w.to}"][data-s="${w.slot}"]`);if(o&&i)s+=`<path d="${curve(portPos(o),portPos(i))}"/>`}$('wires').innerHTML=s+tmpWire}
+function detect(){for(const n of B.nodes){const ex=exprOf(n);if(!ex)continue;const m=match(ex);if(m&&!S.found.includes(m.t.id)){discover(m.t,ex,m.sw)}}}
+function upstream(id,target,seen=new Set()){if(id===target)return true;if(seen.has(id))return false;seen.add(id);return B.wires.filter(w=>w.to===id).some(w=>upstream(w.from,target,seen))}
+function connect(from,to,slot){if(from===to||upstream(from,to))return toast('Collegamento non valido: creerebbe un ciclo');B.wires=B.wires.filter(w=>!(w.to===to&&w.slot===slot));B.wires.push({from,to,slot})}
+function removeNode(id){B.nodes=B.nodes.filter(n=>n.id!==id);B.wires=B.wires.filter(w=>w.from!==id&&w.to!==id);if(sel===id)sel=null}
+function merge(a,b){const ea=exprOf(a),eb=exprOf(b);if(!ea||!eb)return toast('Prima collega tutti gli ingressi della porta');
+  const n=addNode({kind:'tok',tree:eml(ea,eb),x:b.x,y:b.y,fresh:true});
+  B.wires.forEach(w=>{if(w.from===b.id)w.from=n.id});removeNode(a.id);removeNode(b.id);sel=n.id}
+function showTools(n){const el=bench.querySelector(`.node[data-id="${n.id}"]`);if(!el)return;const t=document.createElement('div');t.className='tools';
+  const ex=exprOf(n);let h='';
+  if(n.kind==='tok'&&n.tree.t==='e')h+='<button data-t="swap">Scambia</button><button data-t="split">Scomponi</button>';
+  if(n.kind==='gate'&&ex)h+='<button data-t="pack">Fai gettone</button>';
+  if(ex&&match(ex))h+='<button data-t="card">Scheda</button>';if(ex&&hasOp(ex))h+='<button data-t="circ">Circuito</button>';
+  h+='<button data-t="dup">Duplica</button><button data-t="del">Elimina</button>';t.innerHTML=h;t.style.left=n.x+'px';t.style.top=Math.max(0,n.y-50)+'px';bench.appendChild(t)}
+bench.addEventListener('click',e=>{const b=e.target.closest('.tools button');if(!b)return;const n=nodeById(sel);if(!n)return;const a=b.dataset.t;
+  if(a==='del')removeNode(n.id);
+  else if(a==='dup'){const c=addNode({...JSON.parse(JSON.stringify(n)),id:undefined,x:n.x+30,y:n.y+70,fresh:true});c.id='n'+(++B.n);sel=c.id}
+  else if(a==='swap'){n.tree=eml(n.tree.b,n.tree.a);n.fresh=true}
+  else if(a==='split'){const l=addNode({kind:'tok',tree:n.tree.a,x:n.x-40,y:n.y,fresh:true}),r=addNode({kind:'tok',tree:n.tree.b,x:n.x+90,y:n.y+60,fresh:true});removeNode(n.id);sel=null}
+  else if(a==='pack'){const ex=exprOf(n);const c=addNode({kind:'tok',tree:ex,x:n.x,y:n.y,fresh:true});B.wires.forEach(w=>{if(w.from===n.id)w.from=c.id});removeNode(n.id);sel=c.id}
+  else if(a==='circ'){openCirc(exprOf(n));return}
+  else if(a==='card'){const m=match(exprOf(n));if(m)openCard(m.t.id);return}
+  renderBench()});
+function openCirc(tree){const st={open:new Set(),all:false,zoom:1};const draw=()=>{const r=renderCircuit(tree,st);$('mCard').querySelector('.circbox').innerHTML=r.svg};
+  $('mCard').innerHTML=`<h2 id="mTitle">Circuito di ${esc(label(tree).txt)}</h2><p class="small">${fmtN(gates(tree))} porte eml in tutto. Tocca un modulo per aprirlo.</p><div class="circbox"></div><div class="rowb"><button class="btn" data-a="close">Chiudi</button></div>`;
+  bindCircuit($('mCard').querySelector('.circbox'),st,draw);draw();$('modal').hidden=false}
+/* trascinamento */
+let drag=null;
+const benchPt=e=>{const b=bench.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+bench.addEventListener('pointerdown',e=>{if(e.target.closest('.tools'))return;const port=e.target.closest('.port');const nodeEl=e.target.closest('.node');
+  if(port){e.preventDefault();if(port.classList.contains('out'))drag={type:'wire',from:port.dataset.n,start:portPos(port)};
+    else{const id=port.dataset.n,s=+port.dataset.s,w=B.wires.find(w=>w.to===id&&w.slot===s);if(w){B.wires=B.wires.filter(x=>x!==w);drag={type:'wire',from:w.from,start:portPos(bench.querySelector(`.port.out[data-n="${w.from}"]`))};renderBench()}else drag={type:'rwire',to:id,slot:s,start:portPos(port)}}
+    return}
+  if(nodeEl){e.preventDefault();const n=nodeById(nodeEl.dataset.id);const[px,py]=benchPt(e);drag={type:'node',n,el:nodeEl,dx:px-n.x,dy:py-n.y,moved:false,sx:e.clientX,sy:e.clientY};return}
+  if(sel){sel=null;renderBench()}});
+document.addEventListener('pointermove',e=>{if(!drag)return;const p=benchPt(e);
+  if(drag.type==='node'||drag.type==='spawn'){if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;if(!drag.moved){drag.moved=true;drag.el.classList.add('drag');bench.querySelector('.tools')?.remove()}
+    drag.n.x=Math.max(0,p[0]-drag.dx);drag.n.y=Math.max(0,p[1]-drag.dy);drag.el.style.left=drag.n.x+'px';drag.el.style.top=drag.n.y+'px';
+    bench.querySelectorAll('.node.hot').forEach(x=>x.classList.remove('hot'));const over=document.elementFromPoint(e.clientX,e.clientY)?.closest('.node');if(over)over.classList.add('hot');drawWires()}
+  else{tmpWire=`<path class="tmp" d="${drag.type==='wire'?curve(drag.start,p):curve(p,drag.start)}"/>`;drawWires()}});
+document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;tmpWire='';
+  const hit=document.elementFromPoint(e.clientX,e.clientY);
+  if(d.type==='wire'||d.type==='rwire'){const p=hit?.closest('.port'),nodeEl=hit?.closest('.node');
+    if(d.type==='wire'){let to=null,slot=0;if(p&&p.classList.contains('in')){to=p.dataset.n;slot=+p.dataset.s}else if(nodeEl&&nodeById(nodeEl.dataset.id).kind==='gate'){const g=nodeById(nodeEl.dataset.id);const f=[...Array(arity(g.gid)).keys()].find(i=>!B.wires.some(w=>w.to===g.id&&w.slot===i));if(f!=null){to=g.id;slot=f}}
+      if(to)connect(d.from,to,slot)}
+    else if(p&&p.classList.contains('out'))connect(p.dataset.n,d.to,d.slot);
+    renderBench();return}
+  d.el.classList.remove('drag');
+  if(d.type==='spawn'&&!d.moved){const r=wrap.getBoundingClientRect(),b=bench.getBoundingClientRect();d.n.x=r.left-b.left+r.width/2-40+Math.random()*60;d.n.y=r.top-b.top+r.height/2-30+Math.random()*60}
+  else if(d.type==='spawn'){const r=wrap.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){const b=bench.getBoundingClientRect();d.n.x=r.left-b.left+r.width/2-40;d.n.y=r.top-b.top+r.height/2-30}}
+  if(!d.moved){if(d.type==='node')sel=sel===d.n.id?null:d.n.id;renderBench();return}
+  const tgtEl=hit?.closest('.node');const tgt=tgtEl&&nodeById(tgtEl.dataset.id);
+  if(tgt&&tgt!==d.n){if(tgt.kind==='gate'){const f=[...Array(arity(tgt.gid)).keys()].find(i=>!B.wires.some(w=>w.to===tgt.id&&w.slot===i));
+      if(f!=null){connect(d.n.id,tgt.id,f);d.n.x=Math.max(0,tgt.x-150);d.n.y=tgt.y+f*60-10}else merge(d.n,tgt)}else merge(d.n,tgt)}
+  renderBench()});
+function paletteItem(kind,o,lbl,cls){return `<span class="pitem ${cls}" role="button" tabindex="0" data-p='${esc(JSON.stringify({kind,...o}))}'>${esc(lbl)}</span>`}
+function renderDrawer(){$('palBase').innerHTML=paletteItem('tok',{tree:ONE},'1','tok')+paletteItem('tok',{tree:X},'x','var')+paletteItem('tok',{tree:Y},'y','var')+paletteItem('gate',{gid:'eml'},'eml','gate');
+  const f=S.found.filter(id=>DEFS[id]&&!TB[id].noKey);
+  $('palFound').innerHTML=f.length?f.map(id=>TB[id].vars.length?paletteItem('gate',{gid:id},TB[id].sym,'gate'):paletteItem('tok',{tree:F(id)},TB[id].sym,'tok')).join(''):'<span class="small">Nessuna voce. Le costanti diventano componenti, le operazioni porte con ingressi.</span>';
+  $('progTxt').textContent=`Scoperte: ${S.found.length} di ${T.length}`;$('progBar').style.width=(100*S.found.length/T.length)+'%';
+  $('rec').innerHTML=S.found.length?S.found.filter(id=>TB[id]).map(id=>{const t=TB[id],has=S.keys.includes(id);return `<details><summary data-id="${esc(id)}"><span><b>${esc(t.sym)}</b> ${esc(t.name)}</span><span class="small">scheda ›</span></summary><p>${esc(t.expl)}</p><p class="small">${fmtN(gates(DEFS[id].tree))} porte eml</p>${t.noKey?'':`<button class="btn" data-key="${esc(id)}">${has?'Togli il tasto':'Aggiungi il tasto'}</button>`}</details>`}).join(''):'<p class="small">Qui compaiono le spiegazioni delle voci trovate.</p>'}
+$('dName').addEventListener('click',()=>{const m=complete(calc.tree)&&match(calc.tree);if(m&&S.found.includes(m.t.id))openCard(m.t.id)});
+$('rec').addEventListener('click',e=>{const sm=e.target.closest('summary[data-id]');if(sm){e.preventDefault();openCard(sm.dataset.id);return}const b=e.target.closest('[data-key]');if(!b)return;const id=b.dataset.key;S.keys=S.keys.includes(id)?S.keys.filter(k=>k!==id):[...S.keys,id];save();renderKeys();renderDrawer()});
+function spawnFrom(item,e){const o=JSON.parse(item.dataset.p);const n=addNode({...o,x:0,y:0,fresh:true});renderBench();const el=bench.querySelector(`.node[data-id="${n.id}"]`);const p=benchPt(e);
+  n.x=p[0]-30;n.y=p[1]-25;el.style.left=n.x+'px';el.style.top=n.y+'px';drag={type:'spawn',n,el,dx:30,dy:25,moved:false,sx:e.clientX,sy:e.clientY}}
+document.querySelector('.drawer').addEventListener('pointerdown',e=>{const it=e.target.closest('.pitem');if(!it)return;e.preventDefault();spawnFrom(it,e)});
+document.querySelector('.drawer').addEventListener('keydown',e=>{const it=e.target.closest('.pitem');if(!it||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const o=JSON.parse(it.dataset.p);const r=wrap.getBoundingClientRect(),b=bench.getBoundingClientRect();addNode({...o,x:r.left-b.left+r.width/2-40+Math.random()*60,y:r.top-b.top+r.height/2-30+Math.random()*60,fresh:true});renderBench()});
+let hintStep=0;
+$('hintBtn').onclick=()=>{const t=T.find(t=>!S.found.includes(t.id));const h=$('hint');if(!t){h.hidden=false;h.textContent='Tutte le voci sono state trovate. Si possono cercare costruzioni con meno porte.';return}
+  if(h.dataset.id!==t.id){hintStep=0;h.dataset.id=t.id}
+  h.hidden=false;h.innerHTML=`<b>${esc(t.name)}</b><br>${esc(t.hint)}${hintStep>0?`<br><br>Ricetta: <code>${esc(t.recipe)}</code>`:'<br><button class="btn" id="showRec" style="margin-top:8px;min-height:36px">Mostra la ricetta</button>'}`;
+  const sb=$('showRec');if(sb)sb.onclick=()=>{hintStep=1;$('hintBtn').click()}};
+$('clearBench').onclick=()=>{seed();sel=null;renderBench()};
+let armed=false;$('resetAll').onclick=()=>{if(!armed){armed=true;$('resetAll').textContent='Sicuro? Tocca di nuovo per azzerare';setTimeout(()=>{armed=false;$('resetAll').textContent='Azzera tutti i progressi'},4000);return}
+  S=fresh();DEFS=S.defs;mcache.clear();seed();calc={tree:HOLE,hist:[]};armed=false;$('resetAll').textContent='Azzera tutti i progressi';renderDrawer();renderKeys();renderBench();showCalc();toast('Progressi azzerati')};
+
+/* ================= schede ================= */
+function route(){const lab=location.hash==='#laboratorio';$('calcolatrice').hidden=lab;$('laboratorio').hidden=!lab;$('t-calc').setAttribute('aria-selected',!lab);$('t-lab').setAttribute('aria-selected',lab);if(lab)renderBench()}
+$('t-calc').onclick=()=>{location.hash='calcolatrice'};$('t-lab').onclick=()=>{location.hash='laboratorio'};
+window.addEventListener('hashchange',route);
+if(!B.nodes.length)seed();
+renderKeys();renderDrawer();showCalc();route();
+window.__eml={S:()=>S,B:()=>B,ev,match,DEFS:()=>DEFS,discover,TB,F,X,Y,ONE,eml};
+}
+</script>
+</body>
+</html>
