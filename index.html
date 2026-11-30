@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>Calcolatrice eml</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -170,6 +171,21 @@ h1{font-weight:600;letter-spacing:-.01em}h2,h3{font-weight:600}
 .pitem{border-width:1px;font-weight:500}.pitem.tok{background:#f4f4f2;border-color:#c9cbcf}.pitem.var{background:#dfe8fb;border-color:#9fb4dd}.pitem.gate{background:#16171a;border-color:#4a4d55}
 .drawer,.info,.tip{border-radius:14px}.card{border-radius:16px}.card .big{font-size:36px}.card .circbox{background:var(--pcb)}
 .steps li b{border-radius:4px;font-weight:500}.formula{font-size:24px}
+:root,:root[data-theme=dark]{color-scheme:light}
+.calc{height:740px}.disp{min-height:270px}.dexpr{font-size:25px;line-height:1.35;min-height:190px;max-height:230px;color:#ececea}.dval{font-size:15px;color:#9a9da3;font-weight:400}
+@media(max-width:420px){.calc{height:700px}.dexpr{font-size:22px}}
+.pcb{display:none}.calc{height:auto!important;margin-bottom:24px}.lid{position:relative;inset:auto}.lid .face{position:relative;inset:auto}.disp{min-height:0}.dexpr{min-height:0;max-height:200px}.ukeys{flex:none;min-height:56px;max-height:260px}
+.lifted .lid{transform:rotateX(88deg);transition:transform .7s ease-in}
+:root,:root[data-theme],:root[data-theme=dark]{color-scheme:light!important;--bg:#f5f5f3;--ink:#16171a;--soft:#5d6066;--panel:#ffffff;--line:#dededa}html,body{background:#f5f5f3!important;color:#16171a!important}
+.benchwrap{background:radial-gradient(circle at 1px 1px,#00000020 1.2px,transparent 1.6px) 0 0/22px 22px,#ebebe8}.port.in{background:#fff}.port[data-l]::after{color:#5d6066}.wires path.tmp{stroke:#e5532d}.node{filter:drop-shadow(0 3px 6px #0002)}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.1}h1 em{font-style:normal;color:var(--tomato)}header{flex-direction:column;align-items:center;text-align:center;justify-content:center}header p{margin-inline:auto}
+nav{background:transparent;border:1px solid var(--line);padding:4px;border-radius:10px;gap:4px}.tab{color:var(--soft);background:transparent;border-radius:7px;font-weight:500}.tab:hover{color:var(--ink);background:#ebebe8}.tab[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0000001a}
+.cwrap{grid-template-columns:minmax(0,400px);justify-content:center;gap:28px}
+.info{max-width:640px;width:100%;margin:0 auto;background:none;border:0;padding:0 8px;font-size:15px}.info p{font-size:15px}
+.info>summary{justify-content:center;min-height:40px}.info>summary h2{font-size:15px;font-weight:500;color:var(--soft)}.info>summary::after{content:'▾';border:0;padding:0;font-size:12px;color:var(--soft)}.info[open]>summary::after{content:'▴'}
+.formula{font-size:18px;text-align:center}.steps li{font-size:15px}
+.handle{width:54px;height:54px;padding:0;border-radius:50%;display:grid;place-items:center;bottom:-27px;background:var(--tomato);color:#fff;box-shadow:0 6px 16px -6px #e5532daa}.handle:hover{background:#d24823}.calc{margin-bottom:40px}
+.tip:empty{display:none}.hint{font-style:italic}
 svg.circ g[fill="none"]{stroke:var(--tomato);stroke-width:2.5}svg.circ circle{stroke:var(--tomato);stroke-width:2}svg.circ circle[stroke-dasharray]{stroke:#f4f4f2}svg.circ rect[stroke="#78f2e3"]{stroke:#f4f4f2}svg.circ text[fill="#78f2e3"]{fill:#f4f4f2}svg.circ rect[fill="#17191a"]{fill:#0f1013;stroke:#4a4d55}
 @media(max-width:900px){.cwrap{grid-template-columns:minmax(0,1fr)}.calc{max-width:400px;width:100%;margin:0 auto}.lab{grid-template-columns:minmax(0,1fr)}.drawer{position:static;max-height:none}.benchwrap{height:70vh}}
 @media(max-width:420px){.calc{height:620px}.key.big,.key.one{min-height:66px}}
@@ -179,16 +195,16 @@ svg.circ g[fill="none"]{stroke:var(--tomato);stroke-width:2.5}svg.circ circle{st
 <body>
 <header>
   <div>
-    <h1>Calcolatrice eml</h1>
-    <p>L'operatore binario eml(x, y) = eˣ − ln y, insieme alla costante 1, genera tutte le funzioni elementari (A. Odrzywołek, arXiv 2603.21852). Il nome sta per “exp minus log”.</p>
+    <h1>Calcolatrice <em>eml</em></h1>
+    <p>L'operatore binario eml(x, y) = eˣ − ln y, insieme alla costante 1, genera tutte le funzioni elementari (A. Odrzywołek). Il nome sta per “exp minus log”.</p>
   </div>
   <nav role="tablist" aria-label="Schermate">
-    <button class="tab" role="tab" id="t-calc" aria-controls="calcolatrice" aria-selected="true">Calcolatrice</button>
-    <button class="tab" role="tab" id="t-lab" aria-controls="laboratorio" aria-selected="false">Laboratorio</button>
+    <button class="tab" role="tab" id="t-calc" aria-controls="vista-calc" aria-selected="true">Calcolatrice</button>
+    <button class="tab" role="tab" id="t-lab" aria-controls="vista-lab" aria-selected="false">Laboratorio</button>
   </nav>
 </header>
 <main>
-<section class="view" id="calcolatrice" role="tabpanel" aria-labelledby="t-calc">
+<section class="view" id="vista-calc" role="tabpanel" aria-labelledby="t-calc">
   <div class="cwrap">
     <div class="calc" id="calc">
       <div class="pcb" aria-label="Circuito interno">
@@ -203,7 +219,7 @@ svg.circ g[fill="none"]{stroke:var(--tomato);stroke-width:2.5}svg.circ circle{st
       </div>
       <div class="lid">
         <div class="face">
-          <div class="brand"><b>EML‑1</b><span id="memInd"></span><span>calcolatrice a un operatore</span></div>
+          <div class="brand"><b>EML‑1</b><span id="memInd"></span></div>
           <div class="disp" aria-live="polite">
             <div class="dexpr" id="dExpr"></div>
             <div class="dval" id="dVal">0</div>
@@ -226,10 +242,10 @@ svg.circ g[fill="none"]{stroke:var(--tomato);stroke-width:2.5}svg.circ circle{st
         </div>
         <div class="inside"></div>
       </div>
-      <button class="handle" id="lift" aria-pressed="false">Solleva il frontalino</button>
+      <button class="handle" id="lift" aria-label="Apri la calcolatrice" title="Apri la calcolatrice"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="13" width="16" height="8" rx="2"/><path d="M4.5 11 17.5 5"/><circle cx="4.5" cy="11" r=".6" fill="currentColor"/><path d="M12 3.5v-2M15.5 9.5l1.5-1"/></svg></button>
     </div>
     <details class="info">
-      <summary><h2>Come si usa</h2></summary>
+      <summary><h2>Istruzioni</h2></summary>
       <div class="formula">eml(x, y) = eˣ − ln y</div>
       <p>La calcolatrice ha un solo operatore. Il tasto <b>eml</b> apre due caselle vuote, il tasto <b>1</b> riempie la prima casella libera. Quando non restano caselle, il display mostra il valore.</p>
       <ul class="steps">
@@ -238,14 +254,14 @@ svg.circ g[fill="none"]{stroke:var(--tomato);stroke-width:2.5}svg.circ circle{st
         <li><b>eml 1 eml eml 1 1 1</b><span>e − ln(eᵉ) = 0</span></li>
       </ul>
       <p>Con un risultato già calcolato, <b>eml</b> lo usa come primo argomento. <b>◀ ▶</b> spostano il cursore nella formula: su una casella vuota il tasto la riempie, su un pezzo già scritto 1 lo sostituisce ed eml lo avvolge. <b>⌫</b> svuota il pezzo sotto il cursore (o annulla l'ultimo tasto), <b>AC</b> azzera. <b>MS</b> salva in memoria l'intero circuito, <b>MR</b> lo inserisce dove c'è il cursore.</p>
-      <p>Solleva il frontalino per vedere il retro: l'espressione è un albero di porte eml identiche collegate da fili, come nella grammatica dell'articolo S → 1 | eml(S, S).</p>
+      <p>Aprendo la calcolatrice si entra nel Laboratorio, che ne è l'interno: le espressioni si costruiscono come circuiti di porte eml collegate da fili, secondo la grammatica S → 1 | eml(S, S).</p>
       <p>I tasti in più (e, ln, +, π, i…) si sbloccano nel <a href="#laboratorio">Laboratorio</a>, quando vengono costruiti. Ogni nuovo tasto è un circuito di porte eml e costanti 1.</p>
-      <p class="small">Tastiera: 1, E per eml, frecce, Backspace, Esc per AC, L per sollevare. I calcoli usano i numeri complessi con il logaritmo principale, come nell'articolo; per questo ln(−1) = iπ.</p>
+      <p class="small">Tastiera: 1, E per eml, frecce, Backspace, Esc per AC, L per aprire la calcolatrice. I calcoli usano i numeri complessi con il logaritmo principale, come nell'articolo; per questo ln(−1) = iπ.</p>
     </details>
   </div>
 </section>
 
-<section class="view" id="laboratorio" role="tabpanel" aria-labelledby="t-lab" hidden>
+<section class="view" id="vista-lab" role="tabpanel" aria-labelledby="t-lab" hidden>
   <div class="lab">
     <aside class="drawer" aria-label="Pezzi">
       <div>
@@ -259,7 +275,6 @@ svg.circ g[fill="none"]{stroke:var(--tomato);stroke-width:2.5}svg.circ circle{st
         <div class="hint" id="hint" hidden></div>
       </div>
       <details class="rec" id="recBox"><summary><h3 style="margin:0">Ricettario</h3></summary><div id="rec"></div></details>
-      <button class="btn" id="resetAll">Azzera tutti i progressi</button>
     </aside>
     <div>
       <div class="tip" id="tip"></div>
@@ -269,8 +284,8 @@ svg.circ g[fill="none"]{stroke:var(--tomato);stroke-width:2.5}svg.circ circle{st
         </div>
       </div>
       <div class="benchbar">
-        <button class="btn" id="clearBench">Svuota il banco</button>
-        <details class="labrules"><summary>Regole del laboratorio</summary><p>Trascina un pezzo sopra un altro per fonderli in eml(trascinato, bersaglio). Trascina dalle porte circolari per collegare i fili. Tocca un pezzo per scambiarlo, scomporlo o vederne il circuito.</p></details>
+        <button class="btn" id="clearBench">Svuota il banco</button><button class="btn" id="resetAll">Azzera tutti i progressi</button>
+        <details class="labrules" open><summary>Regole del laboratorio</summary><p>Trascina dalle porte circolari per collegare i fili. Tocca un pezzo per scambiarlo, scomporlo o vederne il circuito.</p></details>
       </div>
     </div>
   </div>
@@ -314,33 +329,33 @@ function fillHole(n,s){if(n.t==='h')return[s,true];
 /* ================= bersagli da scoprire ================= */
 const E=Math.E,inf=(a,o,b,top)=>top?`${a} ${o} ${b}`:`(${a} ${o} ${b})`;
 const T=[
-{id:'e',sym:'e',name:'Numero di Nepero e',vars:[],f:()=>C(E),expl:'eml(1, 1) = e¹ − ln 1 = e − 0 = e. È la costante più semplice generata dall\'operatore: una sola porta.',hint:'Combina 1 con 1.',recipe:'eml(1, 1)'},
-{id:'exp',sym:'eˣ',name:'Esponenziale',vars:['x'],f:x=>cexp(x),pr:a=>a[0]==='x'?'eˣ':a[0]==='y'?'eʸ':`exp(${a[0]})`,expl:'eml(x, 1) = eˣ − ln 1 = eˣ. Con 1 come secondo argomento il termine logaritmico si annulla. È la prima identità riportata nell\'articolo.',hint:'Se nel secondo ingresso c\'è 1, il logaritmo vale zero.',recipe:'eml(x, 1)'},
-{id:'emx',sym:'e−x',name:'e meno x',vars:['x'],f:x=>csub(C(E),x),pr:(a,t)=>inf('e','−',a[0],t),expl:'eml(1, eˣ) = e − ln(eˣ) = e − x. Il logaritmo nel secondo argomento inverte l\'esponenziale.',hint:'Metti eˣ nel secondo ingresso (a destra) di un eml con 1 a sinistra.',recipe:'eml(1, eml(x, 1))'},
-{id:'ee',sym:'eᵉ',name:'e alla e',vars:[],f:()=>C(Math.exp(E)),expl:'eml(e, 1) = eᵉ ≈ 15,154. Si ottiene con due porte.',hint:'Usa e come primo argomento e 1 come secondo.',recipe:'eml(eml(1, 1), 1)'},
-{id:'zero',sym:'0',name:'Zero',vars:[],f:()=>C(0),expl:'eml(1, eᵉ) = e − ln(eᵉ) = e − e = 0. La grammatica S → 1 | eml(S, S) non contiene lo zero come simbolo: si ottiene con tre porte.',hint:'Valuta e − x in x = e.',recipe:'eml(1, eml(eml(1, 1), 1))'},
-{id:'ln',sym:'ln',name:'Logaritmo naturale',vars:['x'],f:clog,pr:a=>`ln(${a[0]})`,expl:'Tre passi: eml(1, x) = e − ln x; poi eml(e − ln x, 1) = e^(e − ln x) = eᵉ / x; infine eml(1, eᵉ/x) = e − ln(eᵉ/x) = e − (e − ln x) = ln x. È la seconda formula dell\'articolo; da essa derivano tutte le operazioni successive.',hint:'Parti da eml(1, x), mettilo dentro un esponenziale, e poi usa il risultato come secondo argomento di un altro eml con 1 a sinistra.',recipe:'eml(1, eml(eml(1, x), 1))'},
-{id:'idx',sym:'x',name:'Identità',vars:['x'],noKey:true,f:x=>x,pr:a=>a[0],expl:'ln(eˣ) = x (o e^(ln x) = x). Nel campo complesso l\'identità vale dove il ramo principale del logaritmo non introduce salti di 2πi.',hint:'Componi esponenziale e logaritmo.',recipe:'ln(eˣ)'},
-{id:'xm1',sym:'x−1',name:'x meno 1',vars:['x'],f:x=>csub(x,C(1)),pr:(a,t)=>inf(a[0],'−','1',t),expl:'eml(ln x, e) = e^(ln x) − ln e = x − 1. L\'esponenziale disfa il logaritmo a sinistra, e ln e = 1 a destra.',hint:'Nel primo ingresso metti ln x, nel secondo e.',recipe:'eml(ln x, e)'},
-{id:'omx',sym:'1−x',name:'1 meno x',vars:['x'],f:x=>csub(C(1),x),pr:(a,t)=>inf('1','−',a[0],t),expl:'eml(0, eˣ) = e⁰ − ln(eˣ) = 1 − x.',hint:'Usa lo 0 nel primo ingresso e eˣ nel secondo.',recipe:'eml(0, eml(x, 1))'},
-{id:'sub',sym:'−',name:'Sottrazione',vars:['x','y'],f:(x,y)=>csub(x,y),pr:(a,t)=>inf(a[0],'−',a[1],t),expl:'eml(ln x, eʸ) = e^(ln x) − ln(eʸ) = x − y. La sottrazione è già contenuta nell\'operatore: è sufficiente comporre exp e ln con le rispettive inverse.',hint:'Generalizza x − 1: al posto di e metti eʸ nel secondo ingresso.',recipe:'eml(ln x, eml(y, 1))'},
-{id:'neg',sym:'−x',name:'Opposto',vars:['x'],f:cneg,pr:a=>`−${a[0]}`,expl:'La forma 0 − x richiederebbe ln 0, che non è definito. Si usa quindi (1 − x) − 1 = −x, che evita lo zero.',hint:'Sottrai 1 da 1 − x.',recipe:'(1 − x) − 1'},
-{id:'m1',sym:'−1',name:'Meno uno',vars:[],f:()=>C(-1),expl:'−1 è l\'opposto di 1 (oppure 0 − 1). Da qui si passa ai numeri complessi, poiché ln(−1) non è reale.',hint:'Applica l\'opposto a 1.',recipe:'−(1)'},
-{id:'add',sym:'+',name:'Addizione',vars:['x','y'],f:cadd,pr:(a,t)=>inf(a[0],'+',a[1],t),expl:'x + y = x − (−y). In eml la somma richiede più porte della sottrazione.',hint:'Sottrai l\'opposto.',recipe:'x − (−y)'},
-{id:'two',sym:'2',name:'Due',vars:[],f:()=>C(2),expl:'2 = 1 + 1. In eml puro richiede 15 porte.',hint:'Somma 1 e 1.',recipe:'1 + 1'},
-{id:'inv',sym:'1/x',name:'Reciproco',vars:['x'],f:x=>cdiv(C(1),x),pr:a=>`1/${a[0].length>2?'('+a[0]+')':a[0]}`,expl:'1/x = e^(−ln x): il reciproco corrisponde a un cambio di segno del logaritmo.',hint:'Esponenziale dell\'opposto del logaritmo.',recipe:'exp(−ln x)'},
-{id:'mul',sym:'×',name:'Moltiplicazione',vars:['x','y'],f:cmul,pr:(a,t)=>inf(a[0],'×',a[1],t),expl:'x · y = e^(ln x + ln y): i logaritmi trasformano i prodotti in somme. Vale per x e y diversi da zero (ln 0 non è definito).',hint:'Somma dei logaritmi, seguita dall\'esponenziale.',recipe:'exp(ln x + ln y)'},
-{id:'div',sym:'÷',name:'Divisione',vars:['x','y'],f:cdiv,pr:(a,t)=>inf(a[0],'÷',a[1],t),expl:'x / y = e^(ln x − ln y).',hint:'Come la moltiplicazione, ma sottraendo i logaritmi.',recipe:'exp(ln x − ln y)'},
-{id:'half',sym:'½',name:'Un mezzo',vars:[],f:()=>C(.5),expl:'½ = 1/2: il reciproco di 2.',hint:'Reciproco di 2.',recipe:'1/2'},
-{id:'sq',sym:'x²',name:'Quadrato',vars:['x'],f:x=>cmul(x,x),pr:a=>`(${a[0]})²`,expl:'x² = x · x: lo stesso argomento su entrambi gli ingressi della moltiplicazione.',hint:'Moltiplica x per sé stesso.',recipe:'x × x'},
-{id:'pow',sym:'xʸ',name:'Potenza',vars:['x','y'],f:cpow,pr:a=>`(${a[0]})^(${a[1]})`,expl:'xʸ = e^(y · ln x), definizione della potenza nel campo complesso.',hint:'Esponenziale di y per ln x.',recipe:'exp(y × ln x)'},
-{id:'sqrt',sym:'√',name:'Radice quadrata',vars:['x'],f:x=>cpow(x,C(.5)),pr:a=>`√(${a[0]})`,expl:'√x = x^½ = e^(½ ln x).',hint:'Potenza con esponente ½.',recipe:'x ^ ½'},
-{id:'log',sym:'log',name:'Logaritmo in base y',vars:['x','y'],f:(x,y)=>cdiv(clog(x),clog(y)),pr:a=>`log_${a[1]}(${a[0]})`,expl:'log_y x = ln x / ln y: il cambio di base.',hint:'Dividi un logaritmo per un altro.',recipe:'ln x ÷ ln y'},
-{id:'ipi',sym:'iπ',name:'i per pi greco',vars:[],f:()=>C(0,Math.PI),expl:'ln(−1) = iπ. Con il logaritmo principale dei complessi, il logaritmo di un numero negativo esiste: è l\'identità di Eulero e^(iπ) = −1 letta in senso inverso. Da iπ si ricavano π e i.',hint:'Il logaritmo di −1.',recipe:'ln(−1)'},
-{id:'pi',sym:'π',name:'Pi greco',vars:[],f:()=>C(Math.PI),expl:'(iπ)² = −π², quindi −(iπ)² = π² e la radice dà π.',hint:'Eleva iπ al quadrato, cambia segno, fai la radice.',recipe:'√(−(iπ × iπ))'},
-{id:'i',sym:'i',name:'Unità immaginaria',vars:[],f:()=>I,expl:'i = iπ / π. Oppure √(−1).',hint:'Dividi iπ per π.',recipe:'iπ ÷ π'},
-{id:'cos',sym:'cos',name:'Coseno',vars:['x'],f:ccos,pr:a=>`cos(${a[0]})`,expl:'cos x = (e^(ix) + e^(−ix)) / 2, dalla formula di Eulero. Con la ricetta classica sono quasi 400 porte eml.',hint:'Media fra e^(ix) e e^(−ix).',recipe:'½ × (exp(i × x) + exp(−(i × x)))'},
-{id:'sin',sym:'sin',name:'Seno',vars:['x'],f:csin,pr:a=>`sin(${a[0]})`,expl:'sin x = (e^(ix) − e^(−ix)) / (2i), dalla formula di Eulero.',hint:'Differenza fra e^(ix) e e^(−ix), divisa per 2i.',recipe:'(exp(i × x) − exp(−(i × x))) ÷ (2 × i)'},
+{id:'e',sym:'e',name:'Numero di Nepero e',vars:[],f:()=>C(E),expl:'eml(1, 1) = e¹ − ln 1 = e − 0 = e. È la costante più semplice generata dall\'operatore: una sola porta.',hint:'Il punto di partenza è sempre lo stesso pezzo.',recipe:'eml(1, 1)'},
+{id:'exp',sym:'eˣ',name:'Esponenziale',vars:['x'],f:x=>cexp(x),pr:a=>a[0]==='x'?'eˣ':a[0]==='y'?'eʸ':`exp(${a[0]})`,expl:'eml(x, 1) = eˣ − ln 1 = eˣ. Con 1 come secondo argomento il termine logaritmico si annulla. È la prima identità riportata nell\'articolo.',hint:'Quanto vale il logaritmo di 1?',recipe:'eml(x, 1)'},
+{id:'emx',sym:'e−x',name:'e meno x',vars:['x'],f:x=>csub(C(E),x),pr:(a,t)=>inf('e','−',a[0],t),expl:'eml(1, eˣ) = e − ln(eˣ) = e − x. Il logaritmo nel secondo argomento inverte l\'esponenziale.',hint:'Un logaritmo può annullare un esponenziale.',recipe:'eml(1, eml(x, 1))'},
+{id:'ee',sym:'eᵉ',name:'e alla e',vars:[],f:()=>C(Math.exp(E)),expl:'eml(e, 1) = eᵉ ≈ 15,154. Si ottiene con due porte.',hint:'Una costante appena trovata può rientrare in eml.',recipe:'eml(eml(1, 1), 1)'},
+{id:'zero',sym:'0',name:'Zero',vars:[],f:()=>C(0),expl:'eml(1, eᵉ) = e − ln(eᵉ) = e − e = 0. La grammatica S → 1 | eml(S, S) non contiene lo zero come simbolo: si ottiene con tre porte.',hint:'Una differenza fra due quantità uguali.',recipe:'eml(1, eml(eml(1, 1), 1))'},
+{id:'ln',sym:'ln',name:'Logaritmo naturale',vars:['x'],f:clog,pr:a=>`ln(${a[0]})`,expl:'Tre passi: eml(1, x) = e − ln x; poi eml(e − ln x, 1) = e^(e − ln x) = eᵉ / x; infine eml(1, eᵉ/x) = e − ln(eᵉ/x) = e − (e − ln x) = ln x. È la seconda formula dell\'articolo; da essa derivano tutte le operazioni successive.',hint:'Serve più di un passaggio, a partire da eml(1, x).',recipe:'eml(1, eml(eml(1, x), 1))'},
+{id:'idx',sym:'x',name:'Identità',vars:['x'],noKey:true,f:x=>x,pr:a=>a[0],expl:'ln(eˣ) = x (o e^(ln x) = x). Nel campo complesso l\'identità vale dove il ramo principale del logaritmo non introduce salti di 2πi.',hint:'Due funzioni inverse l\'una dell\'altra.',recipe:'ln(eˣ)'},
+{id:'xm1',sym:'x−1',name:'x meno 1',vars:['x'],f:x=>csub(x,C(1)),pr:(a,t)=>inf(a[0],'−','1',t),expl:'eml(ln x, e) = e^(ln x) − ln e = x − 1. L\'esponenziale disfa il logaritmo a sinistra, e ln e = 1 a destra.',hint:'Ricorda che ln e = 1.',recipe:'eml(ln x, e)'},
+{id:'omx',sym:'1−x',name:'1 meno x',vars:['x'],f:x=>csub(C(1),x),pr:(a,t)=>inf('1','−',a[0],t),expl:'eml(0, eˣ) = e⁰ − ln(eˣ) = 1 − x.',hint:'Ricorda che e⁰ = 1.',recipe:'eml(0, eml(x, 1))'},
+{id:'sub',sym:'−',name:'Sottrazione',vars:['x','y'],f:(x,y)=>csub(x,y),pr:(a,t)=>inf(a[0],'−',a[1],t),expl:'eml(ln x, eʸ) = e^(ln x) − ln(eʸ) = x − y. La sottrazione è già contenuta nell\'operatore: è sufficiente comporre exp e ln con le rispettive inverse.',hint:'Generalizza una scoperta precedente con una seconda variabile.',recipe:'eml(ln x, eml(y, 1))'},
+{id:'neg',sym:'−x',name:'Opposto',vars:['x'],f:cneg,pr:a=>`−${a[0]}`,expl:'La forma 0 − x richiederebbe ln 0, che non è definito. Si usa quindi (1 − x) − 1 = −x, che evita lo zero.',hint:'Lo zero non può entrare in un logaritmo.',recipe:'(1 − x) − 1'},
+{id:'m1',sym:'−1',name:'Meno uno',vars:[],f:()=>C(-1),expl:'−1 è l\'opposto di 1 (oppure 0 − 1). Da qui si passa ai numeri complessi, poiché ln(−1) non è reale.',hint:'Un\'operazione già nota, applicata al pezzo di base.',recipe:'−(1)'},
+{id:'add',sym:'+',name:'Addizione',vars:['x','y'],f:cadd,pr:(a,t)=>inf(a[0],'+',a[1],t),expl:'x + y = x − (−y). In eml la somma richiede più porte della sottrazione.',hint:'Sommare equivale a sottrarre qualcosa.',recipe:'x − (−y)'},
+{id:'two',sym:'2',name:'Due',vars:[],f:()=>C(2),expl:'2 = 1 + 1. In eml puro richiede 15 porte.',hint:'Il numero più semplice dopo 1.',recipe:'1 + 1'},
+{id:'inv',sym:'1/x',name:'Reciproco',vars:['x'],f:x=>cdiv(C(1),x),pr:a=>`1/${a[0].length>2?'('+a[0]+')':a[0]}`,expl:'1/x = e^(−ln x): il reciproco corrisponde a un cambio di segno del logaritmo.',hint:'Logaritmo, esponenziale e un cambio di segno.',recipe:'exp(−ln x)'},
+{id:'mul',sym:'×',name:'Moltiplicazione',vars:['x','y'],f:cmul,pr:(a,t)=>inf(a[0],'×',a[1],t),expl:'x · y = e^(ln x + ln y): i logaritmi trasformano i prodotti in somme. Vale per x e y diversi da zero (ln 0 non è definito).',hint:'I logaritmi trasformano prodotti in somme.',recipe:'exp(ln x + ln y)'},
+{id:'div',sym:'÷',name:'Divisione',vars:['x','y'],f:cdiv,pr:(a,t)=>inf(a[0],'÷',a[1],t),expl:'x / y = e^(ln x − ln y).',hint:'Come il prodotto, con un\'altra operazione.',recipe:'exp(ln x − ln y)'},
+{id:'half',sym:'½',name:'Un mezzo',vars:[],f:()=>C(.5),expl:'½ = 1/2: il reciproco di 2.',hint:'Il reciproco di qualcosa di già noto.',recipe:'1/2'},
+{id:'sq',sym:'x²',name:'Quadrato',vars:['x'],f:x=>cmul(x,x),pr:a=>`(${a[0]})²`,expl:'x² = x · x: lo stesso argomento su entrambi gli ingressi della moltiplicazione.',hint:'Lo stesso pezzo, usato due volte.',recipe:'x × x'},
+{id:'pow',sym:'xʸ',name:'Potenza',vars:['x','y'],f:cpow,pr:a=>`(${a[0]})^(${a[1]})`,expl:'xʸ = e^(y · ln x), definizione della potenza nel campo complesso.',hint:'Esponente e logaritmo della base.',recipe:'exp(y × ln x)'},
+{id:'sqrt',sym:'√',name:'Radice quadrata',vars:['x'],f:x=>cpow(x,C(.5)),pr:a=>`√(${a[0]})`,expl:'√x = x^½ = e^(½ ln x).',hint:'Una potenza con un esponente particolare.',recipe:'x ^ ½'},
+{id:'log',sym:'log',name:'Logaritmo in base y',vars:['x','y'],f:(x,y)=>cdiv(clog(x),clog(y)),pr:a=>`log_${a[1]}(${a[0]})`,expl:'log_y x = ln x / ln y: il cambio di base.',hint:'Il cambio di base.',recipe:'ln x ÷ ln y'},
+{id:'ipi',sym:'iπ',name:'i per pi greco',vars:[],f:()=>C(0,Math.PI),expl:'ln(−1) = iπ. Con il logaritmo principale dei complessi, il logaritmo di un numero negativo esiste: è l\'identità di Eulero e^(iπ) = −1 letta in senso inverso. Da iπ si ricavano π e i.',hint:'Il logaritmo di un numero negativo.',recipe:'ln(−1)'},
+{id:'pi',sym:'π',name:'Pi greco',vars:[],f:()=>C(Math.PI),expl:'(iπ)² = −π², quindi −(iπ)² = π² e la radice dà π.',hint:'Togli la i da iπ passando per il quadrato.',recipe:'√(−(iπ × iπ))'},
+{id:'i',sym:'i',name:'Unità immaginaria',vars:[],f:()=>I,expl:'i = iπ / π. Oppure √(−1).',hint:'Hai già iπ e π.',recipe:'iπ ÷ π'},
+{id:'cos',sym:'cos',name:'Coseno',vars:['x'],f:ccos,pr:a=>`cos(${a[0]})`,expl:'cos x = (e^(ix) + e^(−ix)) / 2, dalla formula di Eulero. Con la ricetta classica sono quasi 400 porte eml.',hint:'Formula di Eulero.',recipe:'½ × (exp(i × x) + exp(−(i × x)))'},
+{id:'sin',sym:'sin',name:'Seno',vars:['x'],f:csin,pr:a=>`sin(${a[0]})`,expl:'sin x = (e^(ix) − e^(−ix)) / (2i), dalla formula di Eulero.',hint:'Formula di Eulero, con una differenza.',recipe:'(exp(i × x) − exp(−(i × x))) ÷ (2 × i)'},
 ];
 const TB=Object.fromEntries(T.map(t=>[t.id,t]));
 const SAMPLES=[[C(.73,.21),C(1.37,-.15)],[C(1.61,-.27),C(.58,.33)],[C(2.2,.1),C(1.9,.4)]];
@@ -436,17 +451,18 @@ document.querySelector('.lid').addEventListener('click',e=>{const b=e.target.clo
   else if(k==='ms'){if(!complete(calc.tree)||calc.tree.t==='h')return toast('Completa prima l\'espressione');S.mem=calc.tree;save();showCalc();toast('Circuito salvato in memoria')}
   else press(k)});
 function setLift(on){$('calc').classList.toggle('lifted',on);$('lift').setAttribute('aria-pressed',on);$('lift').textContent=on?'Richiudi il frontalino':'Solleva il frontalino'}
-$('lift').onclick=()=>setLift(!$('calc').classList.contains('lifted'));
+function openInside(){const c=$('calc');if(c.classList.contains('lifted'))return;c.classList.add('lifted');setTimeout(()=>{location.hash='laboratorio';c.classList.remove('lifted');scrollTo(0,0)},matchMedia('(prefers-reduced-motion: reduce)').matches?0:750)}
+$('lift').onclick=openInside;
 $('zIn').onclick=()=>{pst.zoom=Math.min(2.5,pst.zoom*1.25);drawPcb()};$('zOut').onclick=()=>{pst.zoom=Math.max(.15,pst.zoom/1.25);drawPcb()};
 $('expAll').onclick=()=>{pst.all=!pst.all;if(!pst.all)pst.open.clear();drawPcb()};
 bindCircuit($('pcbScroll'),pst,drawPcb);
-document.addEventListener('keydown',e=>{if($('calcolatrice').hidden||!$('modal').hidden||e.target.closest('input,textarea')||e.ctrlKey||e.metaKey)return;
+document.addEventListener('keydown',e=>{if($("vista-calc").hidden||!$('modal').hidden||e.target.closest('input,textarea')||e.ctrlKey||e.metaKey)return;
   const k=e.key.toLowerCase();if(k==='1')press('one');else if(k==='e')press('eml');else if(k==='backspace')backspace();else if(k==='arrowleft')move(-1);else if(k==='arrowright')move(1);
-  else if(k==='escape'){calc={tree:HOLE,hist:[]};showCalc()}else if(k==='l')setLift(!$('calc').classList.contains('lifted'));else return;e.preventDefault()});
+  else if(k==='escape'){calc={tree:HOLE,hist:[]};showCalc()}else if(k==='l')openInside();else return;e.preventDefault()});
 
 /* ================= scoperte ================= */
 const queue=[];
-function discover(t,tree,sw){if(S.found.includes(t.id))return;S.defs[t.id]={vars:t.vars,tree:sw?swapV(tree):tree};S.found.push(t.id);save();mcache.clear();setTimeout(()=>{queue.push(t.id);if(queue.length===1)showDisc()},1600);renderDrawer()}
+function discover(t,tree,sw){if(S.found.includes(t.id))return;S.defs[t.id]={vars:t.vars,tree:sw?swapV(tree):tree};S.found.push(t.id);save();mcache.clear();setTimeout(()=>{queue.push(t.id);if(queue.length===1)showDisc()},700);renderDrawer()}
 function openCard(id){queue.length=0;queue.push(id);showDisc()}
 function showDisc(){const id=queue[0];if(!id)return;const t=TB[id],d=DEFS[id];const g=gates(d.tree);
   const form=t.vars.length?t.pr(t.vars,true):t.sym;
@@ -480,7 +496,7 @@ function renderBench(){bench.querySelectorAll('.node,.tools').forEach(e=>e.remov
       const title=n.gid==='eml'?'eml':TB[n.gid].sym;el.innerHTML=`<div class="ins">${ins}</div><div class="body"><div class="lbl">${esc(title)}</div></div><div class="port out" data-n="${n.id}"></div>`}
     bench.appendChild(el)}
   if(sel&&nodeById(sel))showTools(nodeById(sel));drawWires();detect();
-  const nTok=B.nodes.length;$('tip').innerHTML=S.found.length?(S.found.length<4?'Ogni scoperta compare nel pannello a sinistra come nuovo componente.':'Le operazioni scoperte sono disponibili come porte con ingressi: collegale per costruire circuiti più ampi.'):'Per iniziare, trascina un <b>1</b> sull\'altro <b>1</b>: il componente trascinato diventa il primo argomento di eml.';
+  const nTok=B.nodes.length;$('tip').innerHTML=S.found.length?(S.found.length<4?'':'Le operazioni scoperte sono disponibili come porte con ingressi: collegale per costruire circuiti più ampi.'):'Per iniziare, trascina un <b>1</b> sull\'altro <b>1</b>: il componente trascinato diventa il primo argomento di eml.';
   S.board=B;save()}
 function portPos(el){const r=el.getBoundingClientRect(),b=bench.getBoundingClientRect();return[r.left-b.left+r.width/2,r.top-b.top+r.height/2]}
 const curve=(a,b)=>{const dx=Math.max(40,Math.abs(b[0]-a[0])/2);return `M${a[0]} ${a[1]}C${a[0]+dx} ${a[1]},${b[0]-dx} ${b[1]},${b[0]} ${b[1]}`};
@@ -495,16 +511,19 @@ function merge(a,b){const ea=exprOf(a),eb=exprOf(b);if(!ea||!eb)return toast('Pr
   B.wires.forEach(w=>{if(w.from===b.id)w.from=n.id});removeNode(a.id);removeNode(b.id);sel=n.id}
 function showTools(n){const el=bench.querySelector(`.node[data-id="${n.id}"]`);if(!el)return;const t=document.createElement('div');t.className='tools';
   const ex=exprOf(n);let h='';
-  if(n.kind==='tok'&&n.tree.t==='e')h+='<button data-t="swap">Scambia</button><button data-t="split">Scomponi</button>';
-  if(n.kind==='gate'&&ex)h+='<button data-t="pack">Fai gettone</button>';
-  if(ex&&match(ex))h+='<button data-t="card">Scheda</button>';if(ex&&hasOp(ex))h+='<button data-t="circ">Circuito</button>';
-  h+='<button data-t="dup">Duplica</button><button data-t="del">Elimina</button>';t.innerHTML=h;t.style.left=n.x+'px';t.style.top=Math.max(0,n.y-50)+'px';bench.appendChild(t)}
+  if(ex&&match(ex))h+='<button data-t="card" title="Apri la scheda con la spiegazione">Spiegazione</button>';
+  if(ex&&hasOp(ex))h+='<button data-t="circ" title="Mostra l\'albero di porte eml">Circuito</button>';
+  if(n.kind==='tok'&&n.tree.t==='e')h+='<button data-t="swap" title="Scambia i due argomenti di eml">Inverti</button><button data-t="split" title="Riporta sul banco i due argomenti">Separa</button>';
+  if(n.kind==='gate'&&ex)h+='<button data-t="pack" title="Fonde la porta e i pezzi collegati in un solo pezzo">Fondi</button>';
+  h+='<button data-t="dup" title="Crea una copia">Copia</button><button data-t="del" title="Rimuovi dal banco">Elimina</button>';t.innerHTML=h;t.style.left=n.x+'px';t.style.top=Math.max(0,n.y-50)+'px';bench.appendChild(t)}
 bench.addEventListener('click',e=>{const b=e.target.closest('.tools button');if(!b)return;const n=nodeById(sel);if(!n)return;const a=b.dataset.t;
   if(a==='del')removeNode(n.id);
   else if(a==='dup'){const c=addNode({...JSON.parse(JSON.stringify(n)),id:undefined,x:n.x+30,y:n.y+70,fresh:true});c.id='n'+(++B.n);sel=c.id}
   else if(a==='swap'){n.tree=eml(n.tree.b,n.tree.a);n.fresh=true}
   else if(a==='split'){const l=addNode({kind:'tok',tree:n.tree.a,x:n.x-40,y:n.y,fresh:true}),r=addNode({kind:'tok',tree:n.tree.b,x:n.x+90,y:n.y+60,fresh:true});removeNode(n.id);sel=null}
-  else if(a==='pack'){const ex=exprOf(n);const c=addNode({kind:'tok',tree:ex,x:n.x,y:n.y,fresh:true});B.wires.forEach(w=>{if(w.from===n.id)w.from=c.id});removeNode(n.id);sel=c.id}
+  else if(a==='pack'){const ex=exprOf(n);const c=addNode({kind:'tok',tree:ex,x:n.x,y:n.y,fresh:true});B.wires.forEach(w=>{if(w.from===n.id)w.from=c.id});
+    const ups=B.wires.filter(w=>w.to===n.id).map(w=>w.from);removeNode(n.id);
+    const prune=id=>{if(B.wires.some(w=>w.from===id))return;const up=B.wires.filter(w=>w.to===id).map(w=>w.from);removeNode(id);up.forEach(prune)};ups.forEach(prune);sel=c.id}
   else if(a==='circ'){openCirc(exprOf(n));return}
   else if(a==='card'){const m=match(exprOf(n));if(m)openCard(m.t.id);return}
   renderBench()});
@@ -553,16 +572,14 @@ function spawnFrom(item,e){const o=JSON.parse(item.dataset.p);const n=addNode({.
 document.querySelector('.drawer').addEventListener('pointerdown',e=>{const it=e.target.closest('.pitem');if(!it)return;e.preventDefault();spawnFrom(it,e)});
 document.querySelector('.drawer').addEventListener('keydown',e=>{const it=e.target.closest('.pitem');if(!it||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const o=JSON.parse(it.dataset.p);const r=wrap.getBoundingClientRect(),b=bench.getBoundingClientRect();addNode({...o,x:r.left-b.left+r.width/2-40+Math.random()*60,y:r.top-b.top+r.height/2-30+Math.random()*60,fresh:true});renderBench()});
 let hintStep=0;
-$('hintBtn').onclick=()=>{const t=T.find(t=>!S.found.includes(t.id));const h=$('hint');if(!t){h.hidden=false;h.textContent='Tutte le voci sono state trovate. Si possono cercare costruzioni con meno porte.';return}
-  if(h.dataset.id!==t.id){hintStep=0;h.dataset.id=t.id}
-  h.hidden=false;h.innerHTML=`<b>${esc(t.name)}</b><br>${esc(t.hint)}${hintStep>0?`<br><br>Ricetta: <code>${esc(t.recipe)}</code>`:'<br><button class="btn" id="showRec" style="margin-top:8px;min-height:36px">Mostra la ricetta</button>'}`;
-  const sb=$('showRec');if(sb)sb.onclick=()=>{hintStep=1;$('hintBtn').click()}};
+$('hintBtn').onclick=()=>{const h=$('hint');if(!h.hidden){h.hidden=true;$('hintBtn').setAttribute('aria-expanded','false');return}$('hintBtn').setAttribute('aria-expanded','true');const t=T.find(t=>!S.found.includes(t.id));if(!t){h.hidden=false;h.textContent='Tutte le voci sono state trovate. Si possono cercare costruzioni con meno porte.';return}
+  h.hidden=false;h.textContent=t.hint};
 $('clearBench').onclick=()=>{seed();sel=null;renderBench()};
 let armed=false;$('resetAll').onclick=()=>{if(!armed){armed=true;$('resetAll').textContent='Sicuro? Tocca di nuovo per azzerare';setTimeout(()=>{armed=false;$('resetAll').textContent='Azzera tutti i progressi'},4000);return}
   S=fresh();DEFS=S.defs;mcache.clear();seed();calc={tree:HOLE,hist:[]};armed=false;$('resetAll').textContent='Azzera tutti i progressi';renderDrawer();renderKeys();renderBench();showCalc();toast('Progressi azzerati')};
 
 /* ================= schede ================= */
-function route(){const lab=location.hash==='#laboratorio';$('calcolatrice').hidden=lab;$('laboratorio').hidden=!lab;$('t-calc').setAttribute('aria-selected',!lab);$('t-lab').setAttribute('aria-selected',lab);if(lab)renderBench()}
+function route(){const lab=location.hash==='#laboratorio';$("vista-calc").hidden=lab;$("vista-lab").hidden=!lab;$('t-calc').setAttribute('aria-selected',!lab);$('t-lab').setAttribute('aria-selected',lab);if(lab)renderBench();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
 $('t-calc').onclick=()=>{location.hash='calcolatrice'};$('t-lab').onclick=()=>{location.hash='laboratorio'};
 window.addEventListener('hashchange',route);
 if(!B.nodes.length)seed();
